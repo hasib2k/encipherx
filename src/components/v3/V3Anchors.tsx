@@ -58,6 +58,10 @@ export function V3Anchors() {
         const nav = document.querySelector("header")?.firstElementChild?.getBoundingClientRect().bottom ?? 0;
         const pad = parseFloat(getComputedStyle(el).paddingTop) || 0;
         y = Math.max(0, naturalTop(el) + pad - nav - 16);
+        // a column inside the pinned sideways section: that section knows where the column comes to rest
+        const host = el.parentElement?.closest("section") as (HTMLElement & { anchorY?: (el: HTMLElement, top: number) => number | null }) | null;
+        const hy = host?.anchorY?.(el, naturalTop(host));
+        if (hy != null) y = Math.max(0, hy);
       }
       // run after any other anchor handler (Lenis's own uses the wrong, stuck position)
       setTimeout(() => scrollToY(y), 0);

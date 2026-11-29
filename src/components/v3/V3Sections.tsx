@@ -172,7 +172,7 @@ export function V3Inside() {
           </div>
           <div className="flex flex-col gap-5 rounded-[24px] bg-[var(--v3-paper-2)] p-6">
             <p className="text-[14px] font-medium">{s.aNote}</p>
-            <a href="#locks" className="v3-pill v3-pill-dark justify-between">{s.aCta}<span className="grid size-7 place-items-center rounded-full bg-[var(--v3-brand)] text-[var(--v3-brand-on)]"><Icon name="arrow" size={14} /></span></a>
+            <a href="#compare" className="v3-pill v3-pill-dark justify-between">{s.aCta}<span className="grid size-7 place-items-center rounded-full bg-[var(--v3-brand)] text-[var(--v3-brand-on)]"><Icon name="arrow" size={14} /></span></a>
           </div>
         </div>
       </div>
@@ -280,13 +280,22 @@ const CARD_BG = "#eceef7";  // cards on it
 // column widths on wide screens: [share of the viewport width, minimum px]; STAGGER: how far apart they pile up
 const COL_W: [number, number][] = [[0.3, 440], [0.4, 560], [0.56, 860], [0.42, 640]];
 const STAGGER = 52;
+/* Column geometry for a viewport width: widths, resting lefts, and the total sideways travel. */
+function colGeom(vw: number) {
+  const widths = COL_W.map(([f, min]) => Math.max(min, f * vw));
+  const lefts = widths.map((_, i) => 40 + widths.slice(0, i).reduce((a, b) => a + b, 0));
+  const last = widths.length - 1;
+  return { widths, lefts, smax: Math.max(0, lefts[last] + widths[last] - vw) };
+}
+// scroll progress t maps to sideways shift: nothing for the first 6%, all of it by 94%
+const T0 = 0.06, TS = 0.88;
 
 /* One tall column: big uppercase title, intro, content, optional footnote.
    Wide screens: placed absolutely and moved by V3Columns (each one slides over the one before). */
-function Column({ title, intro, foot, width, children, innerRef, z }:
-  { title: string; intro?: string; foot?: React.ReactNode; width: string; children: React.ReactNode; innerRef?: (el: HTMLDivElement | null) => void; z: number }) {
+function Column({ id, title, intro, foot, width, children, innerRef, z }:
+  { id?: string; title: string; intro?: string; foot?: React.ReactNode; width: string; children: React.ReactNode; innerRef?: (el: HTMLDivElement | null) => void; z: number }) {
   return (
-    <div ref={innerRef} style={{ zIndex: z, background: COL_BG }}
+    <div id={id} ref={innerRef} style={{ zIndex: z, background: COL_BG }}
       className={`flex shrink-0 flex-col gap-6 border-[var(--v3-on-paper)]/10 px-5 py-12 max-lg:border-t lg:absolute lg:inset-y-0 lg:left-0 lg:gap-5 lg:border-l lg:px-10 lg:py-7 lg:shadow-[-30px_0_40px_-30px_rgba(14,16,48,.22)] lg:will-change-transform ${width}`}>
       <h3 className="text-[clamp(26px,2.3vw,34px)] leading-none font-bold uppercase">{title}</h3>
       {intro && <p className="max-w-[46em] text-[15px] leading-[1.6] text-[var(--v3-on-paper)]">{intro}</p>}
@@ -337,12 +346,8 @@ export function V3Columns() {
   // written straight to the elements: no React re-render on scroll.
   const layout = (t: number) => {
     if (!pin) return;
-    const vw = window.innerWidth;
-    const widths = COL_W.map(([f, min]) => Math.max(min, f * vw));
-    const lefts = widths.map((_, i) => 40 + widths.slice(0, i).reduce((a, b) => a + b, 0));
-    const last = widths.length - 1;
-    const smax = Math.max(0, lefts[last] + widths[last] - vw);
-    const sh = smax * Math.min(1, Math.max(0, (t - 0.06) / 0.88));
+    const { widths, lefts, smax } = colGeom(window.innerWidth);
+    const sh = smax * Math.min(1, Math.max(0, (t - T0) / TS));
     cols.current.forEach((el, i) => {
       if (!el) return;
       el.style.width = `${widths[i] + 1}px`;
@@ -360,6 +365,21 @@ export function V3Columns() {
     window.addEventListener("resize", on);
     return () => window.removeEventListener("resize", on);
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pin]);
+  // In-page links to a column (#compare): V3Anchors asks the section for the scroll position where
+  // that column has slid in and come to rest at the left of the pile, fully in view.
+  useEffect(() => {
+    const sec = ref.current as (HTMLElement & { anchorY?: (el: HTMLElement, top: number) => number | null }) | null;
+    if (!sec) return;
+    sec.anchorY = (el, top) => {
+      const i = cols.current.indexOf(el as HTMLDivElement);
+      if (!pin || i < 0) return null;
+      const { lefts, smax } = colGeom(window.innerWidth);
+      const sh = Math.min(smax, Math.max(0, lefts[i] - i * STAGGER));
+      const t = smax ? T0 + TS * (sh / smax) : 0;
+      return top + t * (sec.offsetHeight - window.innerHeight);
+    };
+    return () => { delete sec.anchorY; };
   }, [pin]);
   const set = (i: number) => (el: HTMLDivElement | null) => { cols.current[i] = el; };
   const c = v.cols;
@@ -401,7 +421,7 @@ export function V3Columns() {
           </Column>
 
           {/* 3. stat grid, like their "Visioners round" */}
-          <Column title={c.compareTitle} intro={c.compareIntro} width="lg:w-[860px]" foot={<>{c.compareFoot}</>} innerRef={set(2)} z={3}>
+          <Column id="compare" title={c.compareTitle} intro={c.compareIntro} width="lg:w-[860px]" foot={<>{c.compareFoot}</>} innerRef={set(2)} z={3}>
             <div className="grid gap-3 sm:grid-cols-2">
               <StatCard dark n={rows[0][2]} l={`${rows[0][0]} ${c.others}: ${rows[0][1]}.`}
                 cta={<a href="#demo" className="v3-pill v3-pill-brand !min-h-11 shrink-0 !px-5">{c.demoCta2}</a>} />
