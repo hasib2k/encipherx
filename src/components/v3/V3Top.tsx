@@ -110,20 +110,40 @@ function Headline({ className = "", lift }: { className?: string; lift?: MotionV
 /* Giant chapter word: letters rise softly into place, one after another; the old word fades up and out.
    Opacity and position only (no blur or 3D flip), so it stays smooth on any machine. */
 /* ref is passed on to the root so AnimatePresence mode="popLayout" can measure the leaving word (React 19: ref is a prop) */
+/* From md up the word is split in two halves that sit either side of the phone (SECU | RITY), so no
+   letter hides behind it: at a space when there is one, otherwise in the middle. --gap is the phone's
+   width (its height × 414/868) plus breathing room; the type shrinks so the longer half always fits. */
+const WORD_GAP = "calc(min(68svh,620px) * 0.477 + 64px)";
+function splitWord(text: string): [string, string] {
+  const sp = text.indexOf(" ");
+  if (sp > 0) return [text.slice(0, sp), text.slice(sp + 1)];
+  const cut = Math.ceil(text.length / 2);
+  return [text.slice(0, cut), text.slice(cut)];
+}
+const letterV = {
+  in: { opacity: 0, y: "0.32em" },
+  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: E } },
+  out: { opacity: 0, y: "-0.18em", transition: { duration: 0.28, ease: "easeIn" } },
+} as const;
+function Letters({ text, from = 0 }: { text: string; from?: number }) {
+  return <>{Array.from(text).map((l, i) => <motion.span key={from + i} className="inline-block whitespace-pre" variants={letterV}>{l}</motion.span>)}</>;
+}
 function ChapterWord({ text, ref }: { text: string; ref?: React.Ref<HTMLDivElement> }) {
-  const letters = Array.from(text);
+  const [a, b] = splitWord(text);
+  const longest = Math.max(a.length, b.length);
   return (
     <motion.div ref={ref} key={text} className="relative"
       initial="in" animate="show" exit="out" variants={{ in: {}, show: { transition: { staggerChildren: 0.03 } }, out: {} }}>
-      <p className="v3-display relative px-2 text-[clamp(56px,15vw,240px)] text-[var(--v3-brand)]">
-        {letters.map((l, i) => (
-          <motion.span key={i} className="inline-block whitespace-pre"
-            variants={{
-              in: { opacity: 0, y: "0.32em" },
-              show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: E } },
-              out: { opacity: 0, y: "-0.18em", transition: { duration: 0.28, ease: "easeIn" } },
-            }}>{l}</motion.span>
-        ))}
+      {/* small screens: the phone covers the middle anyway, so one word as before */}
+      <p className="v3-display relative px-2 text-[clamp(56px,15vw,240px)] text-[var(--v3-brand)] md:hidden"><Letters text={text} /></p>
+      {/* md and up: two halves either side of the phone */}
+      <p className="v3-display relative hidden items-center text-[var(--v3-brand)] md:grid"
+        style={{
+          gridTemplateColumns: `1fr ${WORD_GAP} 1fr`,
+          fontSize: `clamp(48px, min(15vw, calc((50vw - ${WORD_GAP} / 2 - 28px) / ${(longest * 0.74).toFixed(2)})), 220px)`,
+        }}>
+        <span className="col-start-1 text-right"><Letters text={a} /></span>
+        <span className="col-start-3 text-left"><Letters text={b} from={a.length} /></span>
       </p>
     </motion.div>
   );
