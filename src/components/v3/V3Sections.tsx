@@ -535,7 +535,7 @@ export function V3Footer({ base = "" }: { base?: string }) {
           </div>
         </div>
       </div>
-      <address className="mt-6 grid gap-3 not-italic md:grid-cols-3">
+      <address id="contact" className="mt-6 grid gap-3 not-italic md:grid-cols-3">
         {copy.footer.reach.map((r) => {
           const body = (
             <>

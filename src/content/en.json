@@ -514,12 +514,20 @@
         "label": "Features"
       },
       {
-        "href": "#inside",
-        "label": "Inside"
+        "href": "#places",
+        "label": "Security"
+      },
+      {
+        "href": "#compare",
+        "label": "Compare"
       },
       {
         "href": "#faq",
         "label": "FAQ"
+      },
+      {
+        "href": "#contact",
+        "label": "Contact"
       }
     ],
     "hero": {

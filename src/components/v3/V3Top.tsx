@@ -19,7 +19,7 @@ export function V3Nav({ base = "" }: { base?: string }) {
     <header className="fixed inset-x-0 top-4 z-50 px-4">
       <div className="mx-auto flex h-16 max-w-[980px] items-center gap-4 rounded-full border border-white/10 bg-[var(--v3-dark)]/85 pr-2 pl-6 backdrop-blur-md">
         <a href={base ? "/" : "#top"} aria-label="Encipher, back to top" className="flex shrink-0 items-center"><Logo className="h-6" /></a>
-        <nav aria-label="Main" className="ml-4 hidden items-center gap-7 md:flex">
+        <nav aria-label="Main" className="ml-4 hidden items-center gap-5 md:flex lg:gap-7">
           {v.nav.map((l) => <a key={l.href} href={base + l.href} className="text-[14px] text-[var(--muted)] transition-colors hover:text-[var(--text)]">{l.label}</a>)}
         </nav>
         <div className="ml-auto flex items-center gap-2">
