@@ -1,0 +1,832 @@
+{
+  "meta": {
+    "title": "Encipher X: private messaging and calls for organisations | Encipher",
+    "description": "Encipher X encrypts messages and calls end to end, on a server your organisation runs. No phone number needed.",
+    "ogTitle": "Encipher X: private messaging and calls for organisations"
+  },
+  "nav": {
+    "links": [
+      {
+        "href": "#how",
+        "label": "How it works"
+      },
+      {
+        "href": "#app",
+        "label": "The app"
+      },
+      {
+        "href": "#security",
+        "label": "Security"
+      },
+      {
+        "href": "#film",
+        "label": "Film"
+      },
+      {
+        "href": "#faq",
+        "label": "FAQ"
+      }
+    ],
+    "cta": "Book a demo",
+    "menu": "Menu",
+    "close": "Close menu",
+    "theme": {
+      "label": "Theme",
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "motion": {
+      "label": "Reduce motion",
+      "turnOff": "Turn animations off",
+      "turnOn": "Turn animations on"
+    }
+  },
+  "hero": {
+    "lines": [
+      "Talk freely.",
+      "The network",
+      "sees noise."
+    ],
+    "sub": "Encipher X encrypts messages and calls end to end, on a server your organisation runs. No phone number needed.",
+    "primary": "Book a demo",
+    "secondary": "See how it works",
+    "viewAs": "View as",
+    "you": "Rina",
+    "network": "The network",
+    "room": "Coordination room",
+    "members": "4 members, end to end",
+    "netTitle": "Unknown recipients",
+    "netLine": "TLS to secure.example.id, payload encrypted",
+    "composer": "Message Coordination room",
+    "chatLabel": "Example group chat. Switch to The network to see what someone intercepting it would get.",
+    "messages": [
+      {
+        "who": "Dewi",
+        "i": "DA",
+        "t": "Draft is in the shared folder."
+      },
+      {
+        "who": "me",
+        "i": "RW",
+        "t": "Got it. Reviewing now."
+      },
+      {
+        "who": "Arif",
+        "i": "AH",
+        "t": "Can we move the 4 pm to tomorrow?"
+      },
+      {
+        "who": "me",
+        "i": "RW",
+        "t": "Tomorrow 10:00 works. Room 2B."
+      },
+      {
+        "who": "Bayu",
+        "i": "BS",
+        "t": "Booked. See you there."
+      }
+    ],
+    "default": "Meet at 4, room 2B",
+    "phoneLabel": "A working copy of the Encipher X app. Tap it to try it.",
+    "phoneHint": "This phone is live. Tap around."
+  },
+  "app": {
+    "title": "Familiar to use. Locked underneath.",
+    "lead": "Chats, calls and groups, like the apps your teams already use. The phone below is the real interface: scroll, and it follows the story.",
+    "chapters": [
+      {
+        "id": "signin",
+        "title": "Sign in to your own server",
+        "points": [
+          "Your IT team creates the account. There's no public sign-up.",
+          "You sign in with a username on your organisation's server.",
+          "No phone number, no SIM, no contact-list upload."
+        ]
+      },
+      {
+        "id": "chats",
+        "title": "Messages",
+        "points": [
+          "One-to-one and group chats, filtered by All, Unread, People and Groups.",
+          "Chat requests: people are invited and must accept before anything is shared.",
+          "A verified badge shows when you've confirmed who you're talking to.",
+          "Start a chat by name, username or group, or by scanning a code."
+        ]
+      },
+      {
+        "id": "calls",
+        "title": "Calls",
+        "points": [
+          "Voice and video calls, one-to-one or in groups, encrypted end to end.",
+          "Incoming calls ring on the lock screen like a normal phone call.",
+          "Add people mid-call; mute, switch speaker, flip camera.",
+          "Call history by day, with missed calls in their own tab."
+        ]
+      },
+      {
+        "id": "device",
+        "title": "Security in your hands",
+        "points": [
+          "Set an encryption key. It protects your history and its automatic encrypted backup.",
+          "Encipher X runs seven checks on your phone and tells you if something puts your chats at risk. The results never leave the phone.",
+          "Open the app with a PIN or your face or fingerprint.",
+          "Auto-delete new chats after 1 hour, 1 day, 1 week or 1 month."
+        ]
+      },
+      {
+        "id": "theme",
+        "title": "Day shift, or night watch",
+        "points": [
+          "Light and dark themes that follow the phone, or stay the way you set them."
+        ],
+        "toggle": {
+          "light": "Light",
+          "dark": "Dark"
+        }
+      }
+    ],
+    "label": "The app",
+    "titleA": "Familiar to use.",
+    "titleB": "Locked underneath."
+  },
+  "admin": {
+    "title": "One admin panel decides who is in, and who is out.",
+    "body": "On your server. Used by your admin. Nobody else has it.",
+    "window": "Encipher X Admin, your server",
+    "side": [
+      "Members",
+      "Groups",
+      "Devices",
+      "Audit log"
+    ],
+    "members": "Members",
+    "people": [
+      {
+        "id": "ryan",
+        "name": "Ryan Cooper",
+        "sub": "Unit 7, 2 devices"
+      },
+      {
+        "id": "nicole",
+        "name": "Nicole Parker",
+        "sub": "Unit 7, 1 device"
+      },
+      {
+        "id": "tyler",
+        "name": "Tyler Hayes",
+        "sub": "Unit 3, 1 device"
+      }
+    ],
+    "newPerson": {
+      "id": "ethan",
+      "name": "Ethan Brooks",
+      "sub": "Unit 7, new"
+    },
+    "status": {
+      "active": "Active",
+      "removed": "Removed",
+      "added": "Added"
+    },
+    "actions": {
+      "add": "Add member",
+      "remove": "Remove Tyler",
+      "wipe": "Remote wipe Tyler's phone",
+      "reset": "Reset demo"
+    },
+    "log": {
+      "idle": "Waiting for admin",
+      "added": "Ethan Brooks added to Unit 7",
+      "removed": "Tyler's account closed and removed from every group",
+      "wiped": "Data on Tyler's lost phone is gone"
+    },
+    "lostPhone": "Lost phone, Tyler's device",
+    "lostSub": "Last seen 02:14, Sector 4",
+    "destroyed": "Data destroyed",
+    "server": "Server online, on premises",
+    "label": "Admin panel",
+    "titleA": "One admin panel decides who is in,",
+    "titleB": "and who is out."
+  },
+  "locks": {
+    "title": "Seven security locks, in three places.",
+    "groups": [
+      {
+        "label": "On the phone",
+        "items": [
+          {
+            "title": "Hardware-backed keys",
+            "body": "Born in the security chip. They never leave it."
+          },
+          {
+            "title": "End to end, a new key every message",
+            "body": "Locked before it leaves the phone."
+          }
+        ]
+      },
+      {
+        "label": "On the way",
+        "items": [
+          {
+            "title": "Quantum-safe hybrid encryption",
+            "body": "X25519 and ML-KEM, working together."
+          },
+          {
+            "title": "Calls locked the same way",
+            "body": "Keys rotate the moment someone leaves."
+          }
+        ]
+      },
+      {
+        "label": "On your server",
+        "items": [
+          {
+            "title": "Servers hold locked data only",
+            "body": "Notifications just say “New message”."
+          },
+          {
+            "title": "A vault no one person can open",
+            "body": "Master key split in three. Any two open it."
+          },
+          {
+            "title": "A tamper-evident audit log",
+            "body": "Every admin action is recorded."
+          }
+        ]
+      }
+    ],
+    "rings": [
+      "Hardware keys · security chip",
+      "End-to-end · new key per message",
+      "Hybrid post-quantum · X25519 + ML-KEM",
+      "Encrypted calls · rotating keys",
+      "Servers hold locked data only",
+      "Vault · key split in three",
+      "Tamper-evident audit log"
+    ],
+    "standards": "Every key is built on published encryption standards, including ML-KEM (NIST FIPS 203) for the quantum era.",
+    "label": "Seven security locks",
+    "titleA": "Seven locks,",
+    "titleB": "in three places."
+  },
+  "compare": {
+    "title": "Other apps lock the message. They don't give you control.",
+    "cols": [
+      "",
+      "Other apps",
+      "Encipher X"
+    ],
+    "rows": [
+      [
+        "Where is the server?",
+        "The provider's",
+        "Yours"
+      ],
+      [
+        "Who sees who talks to whom?",
+        "The provider",
+        "Only your organisation"
+      ],
+      [
+        "Works without the internet?",
+        "No",
+        "Yes, on your intranet"
+      ],
+      [
+        "Add and remove members?",
+        "No",
+        "Yes"
+      ],
+      [
+        "Remote wipe a lost phone?",
+        "No",
+        "Yes"
+      ]
+    ],
+    "note": "Compared with typical consumer messaging apps. Capabilities vary by provider.",
+    "label": "Compared",
+    "titleA": "Other apps lock the message.",
+    "titleB": "They don't give you control."
+  },
+  "limits": {
+    "title": "What it protects, and what it doesn't.",
+    "lead": "Security buyers ask these questions in every demo, so here are the answers.",
+    "protects": {
+      "title": "Protects",
+      "items": [
+        "The content of messages and calls, from the moment they leave your phone until they reach the other person's.",
+        "Against interception on the mobile network or the internet in between.",
+        "Against anyone with access to the server reading your conversations."
+      ]
+    },
+    "doesnt": {
+      "title": "Doesn't protect against",
+      "items": [
+        "A phone that is already compromised by spyware. Keep phones updated and use the device security check.",
+        "Someone the conversation is shared with. A person in the chat can still photograph or copy what they see.",
+        "Who talks to whom and when. Your organisation's server handles this information to deliver messages, which is one reason it should be a server you control."
+      ]
+    },
+    "label": "Honest limits",
+    "titleA": "What it protects,",
+    "titleB": "and what it doesn't."
+  },
+  "film": {
+    "title": "See Encipher X in under three minutes.",
+    "lead": "The problem, the server, the app, the admin panel and the seven locks, in one short film.",
+    "play": "Watch the film",
+    "duration": "2:46, with sound",
+    "playLabel": "Play the Encipher X film, 2 minutes 46 seconds, with sound",
+    "chaptersLabel": "Jump to a chapter",
+    "chapters": [
+      {
+        "t": 0,
+        "time": "0:00",
+        "label": "The problem"
+      },
+      {
+        "t": 37.15,
+        "time": "0:37",
+        "label": "Introducing Encipher X"
+      },
+      {
+        "t": 45.72,
+        "time": "0:46",
+        "label": "Your own server"
+      },
+      {
+        "t": 62.86,
+        "time": "1:03",
+        "label": "The app"
+      },
+      {
+        "t": 85.72,
+        "time": "1:26",
+        "label": "Admin panel"
+      },
+      {
+        "t": 100,
+        "time": "1:40",
+        "label": "Seven security locks"
+      },
+      {
+        "t": 120,
+        "time": "2:00",
+        "label": "Compared with other apps"
+      },
+      {
+        "t": 131.43,
+        "time": "2:11",
+        "label": "Mission-critical"
+      }
+    ],
+    "fallback": "Your browser can't play this video.",
+    "download": "Download the film (MP4)",
+    "label": "Product film",
+    "titleA": "See Encipher X",
+    "titleB": "in under three minutes."
+  },
+  "faq": {
+    "title": "Questions",
+    "lead": "Anything not covered here, ask us in the demo.",
+    "items": [
+      {
+        "q": "Do I need a phone number to use Encipher X?",
+        "a": "No. You sign in with a username on your organisation's own server. No SIM and no phone number are involved."
+      },
+      {
+        "q": "Who can read our messages?",
+        "a": "Only the people in the conversation. Messages are encrypted on the sender's phone and decrypted on the recipient's; the server passes them along without being able to read them."
+      },
+      {
+        "q": "Where is our data kept?",
+        "a": "On the server your organisation runs."
+      },
+      {
+        "q": "Does it work without the internet?",
+        "a": "Yes. Because the server sits on your premises, phones on your intranet keep messaging and calling when the outside connection is down."
+      },
+      {
+        "q": "What happens if I lose my phone?",
+        "a": "Your admin can wipe the lost phone remotely. Your history is kept in an automatic encrypted backup: sign in on a new phone and enter your encryption key to restore it."
+      },
+      {
+        "q": "Can messages disappear automatically?",
+        "a": "Yes. Turn on auto-delete for new chats and choose 1 hour, 1 day, 1 week or 1 month."
+      },
+      {
+        "q": "Which phones does it run on?",
+        "a": "[PLATFORMS TO CONFIRM]"
+      },
+      {
+        "q": "How is it deployed and what does it cost?",
+        "a": "That depends on your organisation's size and setup, so we cover both in the demo."
+      }
+    ],
+    "label": "FAQ",
+    "titleA": "Questions buyers",
+    "titleB": "ask us first."
+  },
+  "demo": {
+    "title": "See Encipher X working on your own phones.",
+    "body": "A live session on your network: sign-in, messaging, a group call, the admin panel and the privacy settings, then questions for our technical team.",
+    "fields": {
+      "name": "Full name",
+      "org": "Organisation",
+      "role": "Role",
+      "email": "Work email",
+      "country": "Country",
+      "contact": "Phone or messaging contact",
+      "interest": "What would you like to see?",
+      "dates": "Preferred dates",
+      "datesHint": "For example: week of 7 December, mornings",
+      "optional": "optional",
+      "consent": "I agree that Encipher may use these details to arrange the demo, as described in the",
+      "privacy": "privacy policy"
+    },
+    "countries": [
+      "Indonesia",
+      "Malaysia",
+      "Singapore",
+      "Philippines",
+      "Other"
+    ],
+    "submit": "Request a demo",
+    "sending": "Sending your request",
+    "successTitle": "Request sent.",
+    "successBody": "We'll reply within two working days.",
+    "again": "Send another request",
+    "errors": {
+      "name": "Enter your full name.",
+      "org": "Enter your organisation's name.",
+      "email": "Enter a work email address, like name@organisation.go.id.",
+      "consent": "Tick the box so we can use your details to arrange the demo.",
+      "network": "The request didn't go through. Check your connection and send it again."
+    },
+    "label": "Book a demo",
+    "titleA": "See Encipher X working",
+    "titleB": "on your own phones."
+  },
+  "footer": {
+    "line": "Encipher X: private messaging and calls for organisations.",
+    "product": "Product",
+    "company": "Company",
+    "links": [
+      {
+        "href": "/privacy/",
+        "label": "Privacy"
+      },
+      {
+        "href": "/security/",
+        "label": "Report a vulnerability"
+      },
+      {
+        "href": "/legal/",
+        "label": "Legal"
+      }
+    ],
+    "contact": "security@[DOMAIN]",
+    "partner": "Presented in Indonesia with Kainotomia Innovation Technologies.",
+    "copyright": "© 2026 Encipher"
+  },
+  "v3": {
+    "nav": [
+      {
+        "href": "#about",
+        "label": "About"
+      },
+      {
+        "href": "#features",
+        "label": "Features"
+      },
+      {
+        "href": "#inside",
+        "label": "Inside"
+      },
+      {
+        "href": "#faq",
+        "label": "FAQ"
+      }
+    ],
+    "hero": {
+      "lineA": "Talk",
+      "lineA2": "freely.",
+      "lineB": "The network",
+      "lineC": "sees noise.",
+      "skip": "Skip the intro",
+      "words": [
+        "Sign in",
+        "Messages",
+        "Calls",
+        "Security"
+      ],
+      "notes": [
+        [
+          {
+            "icon": "server",
+            "t": "secure.example.id",
+            "s": "Verifying server certificate…"
+          },
+          {
+            "icon": "users",
+            "t": "Username only",
+            "s": "No phone number, no SIM"
+          }
+        ],
+        [
+          {
+            "icon": "chat",
+            "t": "Ops Team",
+            "s": "Standup moves to 9:30 tomorrow."
+          },
+          {
+            "icon": "badge",
+            "t": "Verified",
+            "s": "You have confirmed who you are talking to"
+          }
+        ],
+        [
+          {
+            "icon": "phone",
+            "t": "Group call",
+            "s": "3 joined, end to end"
+          },
+          {
+            "icon": "lock",
+            "t": "Keys rotate",
+            "s": "the moment someone leaves"
+          }
+        ],
+        [
+          {
+            "icon": "shield",
+            "t": "7 checks passed",
+            "s": "Results never leave the phone"
+          },
+          {
+            "icon": "key",
+            "t": "Keys ready",
+            "s": "End-to-end encrypted"
+          }
+        ]
+      ]
+    },
+    "cards": [
+      {
+        "title": "Runs on your premises",
+        "body": "The server and its admin panel run on your premises, operated by your own IT team.",
+        "cta": "See how",
+        "href": "#inside"
+      },
+      {
+        "title": "Seven security locks",
+        "body": "On the phone, on the way and on your server, built on published encryption standards.",
+        "cta": "See the locks",
+        "href": "#locks"
+      }
+    ],
+    "marquee1": [
+      "Your server",
+      "A username",
+      "A lock on every message"
+    ],
+    "about": {
+      "label": "About",
+      "statement": "Encipher X is private messaging and calling for organisations: encrypted end to end, on a server your organisation runs, with no phone number needed.",
+      "label2": "See it on your phones",
+      "body": "A live session on your network: sign-in, messaging, a group call, the admin panel and the privacy settings, then questions for our technical team.",
+      "placeholder": "Your work email",
+      "cta": "Request a demo"
+    },
+    "featureLabel": "Feature",
+    "features": [
+      {
+        "title": "Your own server",
+        "icon": "server",
+        "body": "Encipher X runs on a server your organisation controls. The server and its admin panel run on your premises, operated by your own IT team. Phones talk to it, and to nothing else.",
+        "points": [
+          "No outside cloud, no third-party server",
+          "Stores locked data only",
+          "Your IT team decides who gets an account"
+        ],
+        "cta": "How it runs",
+        "pointIcons": [
+          "cloudOff",
+          "database",
+          "users"
+        ]
+      },
+      {
+        "title": "Seven security locks",
+        "icon": "lock",
+        "body": "Every message is locked before it leaves the phone, with a new key each time. Calls are locked the same way, and the server only ever holds locked data.",
+        "points": [
+          "Hardware-backed keys, born in the security chip",
+          "Quantum-safe hybrid encryption: X25519 and ML-KEM",
+          "A vault no one person can open: any two of three"
+        ],
+        "cta": "All seven locks",
+        "pointIcons": [
+          "chip",
+          "key",
+          "vault"
+        ]
+      },
+      {
+        "title": "No phone number",
+        "icon": "users",
+        "body": "People sign in with a username on your organisation's server. No phone number, no SIM, no contact-list upload. Colleagues connect by username or by scanning each other's code.",
+        "points": [
+          "Accounts created by your IT team",
+          "No public sign-up",
+          "Chat requests must be accepted first"
+        ],
+        "cta": "Inside the app",
+        "pointIcons": [
+          "userPlus",
+          "ban",
+          "chat"
+        ]
+      },
+      {
+        "title": "Works without the internet",
+        "icon": "wifiOff",
+        "body": "Because the server sits on your premises, phones on your intranet keep messaging and calling when the outside connection is down.",
+        "points": [
+          "Messaging on your intranet",
+          "Calling on your intranet",
+          "No third-party server in the path"
+        ],
+        "cta": "See your premises",
+        "pointIcons": [
+          "chat",
+          "phone",
+          "shield"
+        ]
+      },
+      {
+        "title": "Admin in control",
+        "icon": "file",
+        "body": "One admin panel decides who is in, and who is out. On your server. Used by your admin. Nobody else has it.",
+        "points": [
+          "Add a member to a unit",
+          "Close an account and remove it from every group",
+          "Remote wipe a lost phone"
+        ],
+        "cta": "Book a demo",
+        "pointIcons": [
+          "userPlus",
+          "userMinus",
+          "trash"
+        ]
+      }
+    ],
+    "marquee2": [
+      "Run by your own IT team",
+      "Encrypted end to end"
+    ],
+    "inside": {
+      "aTitle": "Your premises",
+      "aBody": [
+        "The Encipher X server and its admin panel run on your premises, operated by your own IT team. Phones talk to it, and to nothing else.",
+        "Internet down? Messages keep flowing on your intranet. No outside cloud, no third-party server."
+      ],
+      "stats": [
+        {
+          "n": "7",
+          "l": "security locks, in three places"
+        },
+        {
+          "n": "2 of 3",
+          "l": "key holders needed to open the vault"
+        }
+      ],
+      "aNote": "Other apps lock the message. They don't give you control: where the server is, who sees who talks to whom, and who can be removed.",
+      "aCta": "See the comparison",
+      "bTitle": "In the app",
+      "bLead": "Chats, calls and groups, like the apps your teams already use. With Encipher X on their phones, people can:",
+      "price": [
+        {
+          "n": "End to end",
+          "l": "messages and calls, locked before they leave the phone"
+        },
+        {
+          "n": "7 checks",
+          "l": "on the phone's security, and the results never leave it"
+        }
+      ]
+    },
+    "bait": {
+      "marquee": "Book a demo",
+      "film": "Product film",
+      "filmCta": "Watch",
+      "demoTitle": "Live on your network",
+      "demoBody": "Sign-in, messaging, a group call, the admin panel and the privacy settings.",
+      "placeholder": "Your work email",
+      "cta": "Request a demo"
+    },
+    "statementA": "See it",
+    "statementB": "working on",
+    "statementC": "your own phones",
+    "cols": {
+      "limitsTitle": "What it protects",
+      "limitsIntro": "Security buyers ask these questions in every demo, so here are the answers.",
+      "placesTitle": "Three places",
+      "placesIntro": "Every conversation passes three places. Encipher X puts locks in each of them.",
+      "places": [
+        {
+          "title": "On the phone",
+          "icon": "phone",
+          "count": "2 locks"
+        },
+        {
+          "title": "On the way",
+          "icon": "send",
+          "count": "2 locks"
+        },
+        {
+          "title": "On your server",
+          "icon": "server",
+          "count": "3 locks"
+        },
+        {
+          "title": "Published standards",
+          "icon": "badge",
+          "count": "ML-KEM, NIST FIPS 203"
+        }
+      ],
+      "compareTitle": "Compared",
+      "compareIntro": "Other apps lock the message. They don't give you control. Encipher X compared with typical consumer messaging apps:",
+      "others": "Other apps",
+      "sixth": {
+        "n": "7",
+        "l": "security locks, in three places"
+      },
+      "demoCta2": "Book a demo",
+      "compareFoot": "Compared with typical consumer messaging apps. Capabilities vary by provider.",
+      "standardsFoot": "Every key is built on published encryption standards, including ML-KEM (NIST FIPS 203) for the quantum era.",
+      "demoTitle": "Book a demo",
+      "demoIntro": "A live session on your network: sign-in, messaging, a group call, the admin panel and the privacy settings, then questions for our technical team.",
+      "cardTitle": "Request",
+      "cardBody": "Choose what you would like to see, then tell us about your organisation.",
+      "cardCta": "Request a demo"
+    },
+    "timeline": {
+      "label": "The film, chapter by chapter",
+      "play": "Play from",
+      "bodies": [
+        "Ordinary calls and texts travel through the mobile carrier, and most apps add their own cloud on top.",
+        "Encipher X encrypts messages and calls end to end, on a server your organisation runs.",
+        "The server and its admin panel run on your premises, operated by your own IT team.",
+        "Chats, calls and groups, like the apps your teams already use. Locked underneath.",
+        "One admin panel decides who is in, and who is out.",
+        "Seven locks in three places: on the phone, on the way and on your server.",
+        "Other apps lock the message. They don't give you control."
+      ]
+    },
+    "faq": {
+      "title": "FAQ",
+      "card": "Still have questions?",
+      "cta": "Ask us in a demo"
+    },
+    "footer": {
+      "tagline": "Private messaging and calls for organisations."
+    },
+    "demo": {
+      "steps": [
+        "What to see",
+        "Your organisation",
+        "Contact & send"
+      ],
+      "q1": "What would you like to see?",
+      "q1Hint": "Choose one or more. You can select more than one.",
+      "options": [
+        "Sign-in on your server",
+        "Messaging",
+        "A group call",
+        "The admin panel",
+        "Privacy settings",
+        "Questions for our technical team"
+      ],
+      "selected": "Your selection",
+      "none": "Nothing selected yet.",
+      "q2": "Tell us about your organisation.",
+      "q3": "How can we reach you?",
+      "next": "Continue",
+      "back": "Back",
+      "stepOf": "Step"
+    },
+    "film": {
+      "close": "Close the film"
+    }
+  },
+  "loader": {
+    "wordmark": "Encipher X",
+    "steps": [
+      "Connecting to your server…",
+      "Verifying server certificate…",
+      "Keys ready. End-to-end encrypted."
+    ],
+    "label": "Loading Encipher X"
+  }
+}

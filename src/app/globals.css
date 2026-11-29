@@ -1,0 +1,244 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Design tokens (plan §2). Every colour lives here; components use the
+   Tailwind names below, never raw hex values.
+   Dark is the default theme; [data-theme="light"] switches it.
+------------------------------------------------------------------- */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0c12;            /* film ink, = app call background */
+  --bg-2: #101218;          /* app dark page */
+  --surface: #1b1d25;
+  --surface-raised: #1a1c25;
+  --surface-sunken: #1d1f24;
+  --control: #191a2e;
+  --seg-track: #1f213a;
+  --seg-active: #3c3d5a;
+  --tint: #2a2c46;
+  --icon-tile: #2b2c46;
+  --text: #f2f3f8;
+  --muted: #a4a7ba;
+  --faint: #8a8da3;
+  --brand: #8080f7;         /* periwinkle: never white text on it */
+  --brand-on: #0a0a3c;
+  --accent: #a5a5ff;        /* accent text, strokes */
+  --ok: #3dd68c;
+  --danger: #ff6b70;        /* the threat colour, used only for what can go wrong */
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.14);
+  --rain: 165, 165, 255;    /* rgb triplet for the ciphertext field */
+  --rain-alpha: 0.13;
+  --wash: linear-gradient(180deg, #0c0c74 0%, #0e103a 24%, rgba(11, 12, 18, 0) 62%);
+  --glow: radial-gradient(60% 50% at 50% 0%, rgba(128, 128, 247, 0.16), transparent 70%);
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 40px 100px -20px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --pill-border: rgba(255, 255, 255, 0.06);
+  --hdr-bg: rgba(20, 22, 31, 0.72);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --bg-2: #f7f7fc;
+  --surface: #eceef4;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f0f2f5;
+  --control: #ffffff;
+  --seg-track: #e7e8f2;
+  --seg-active: #ffffff;
+  --tint: #ececf6;
+  --icon-tile: #dadcec;
+  --text: #14152e;
+  --muted: #5b5d72;
+  --faint: #6b6e84;
+  --brand: #0b0b8c;
+  --brand-on: #ffffff;
+  --accent: #0b0b8c;
+  --ok: #1b8a55;
+  --danger: #c0262f;
+  --line: rgba(20, 21, 46, 0.1);
+  --line-strong: rgba(20, 21, 46, 0.18);
+  --rain: 11, 11, 140;
+  --rain-alpha: 0.07;
+  --wash: linear-gradient(180deg, #9393df 0%, #c9c9ee 18%, #f9f9fd 34%, rgba(255, 255, 255, 0) 46%);
+  --glow: radial-gradient(60% 50% at 50% 0%, rgba(147, 147, 223, 0.25), transparent 70%);
+  --shadow: 0 10px 30px rgba(11, 11, 140, 0.1), 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+  --shadow-lg: 0 40px 100px -24px rgba(11, 11, 140, 0.28), 0 0 0 1px rgba(11, 11, 140, 0.06);
+  --pill-border: rgba(11, 11, 140, 0.06);
+  --hdr-bg: rgba(255, 255, 255, 0.78);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-surface: var(--surface);
+  --color-raised: var(--surface-raised);
+  --color-sunken: var(--surface-sunken);
+  --color-control: var(--control);
+  --color-seg-track: var(--seg-track);
+  --color-seg-active: var(--seg-active);
+  --color-tint: var(--tint);
+  --color-tile: var(--icon-tile);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-brand: var(--brand);
+  --color-brand-on: var(--brand-on);
+  --color-accent: var(--accent);
+  --color-ok: var(--ok);
+  --color-danger: var(--danger);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
+  --font-sans: var(--font-figtree), var(--font-figtree-ext), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --radius-pill: 999px;
+  --radius-card: 28px;
+  --radius-bubble: 22px;
+  --radius-tile: 14px;
+  --radius-stage: 42px;
+
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+  html {
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.6;
+    background: var(--bg);
+    overflow-x: clip;
+  }
+  @media (max-width: 600px) {
+    body { font-size: 16px; }
+  }
+  ::selection {
+    background: var(--brand);
+    color: var(--brand-on);
+  }
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  a { color: inherit; }
+  [id] { scroll-margin-top: 96px; }
+}
+
+/* Logo swap without JS: both files are in the markup, CSS shows one. */
+[data-theme="light"] .logo-on-dark { display: none; }
+[data-theme="dark"] .logo-on-light { display: none; }
+
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* Motion levels, set on <html> by the head script (src/lib/theme-init.ts):
+   "full" and "calm" animate; "off" is the visitor's own choice from the header toggle.
+   Without JS there is no data-motion, so the OS reduced-motion setting applies directly. */
+[data-motion="off"] *, [data-motion="off"] *::before, [data-motion="off"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion]) *, :root:not([data-motion]) *::before, :root:not([data-motion]) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Loader: visible from first paint when JS runs, unless it already played this session */
+.boot { display: none; }
+[data-js]:not([data-booted]) .boot { display: flex; }
+[data-motion="off"] .boot { display: none !important; }
+.boot .sh, .boot .xa, .boot .xb { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.boot .sh { animation: draw 0.9s 0.1s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.boot .xa { animation: draw 0.35s 0.75s ease-out forwards; }
+.boot .xb { animation: draw 0.35s 0.95s ease-out forwards; }
+.boot .bar i { animation: fill 2.3s ease-in-out forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes fill { from { width: 0; } to { width: 100%; } }
+
+[data-js]:not([data-booted]) { overflow: hidden; }
+
+/* Seven-locks orbit: each ring spins on the GPU, independent of scroll */
+@keyframes orbit { to { transform: rotate(360deg); } }
+.orbit { transform-box: fill-box; transform-origin: center; animation: orbit var(--dur, 60s) linear infinite; animation-direction: var(--dir, normal); will-change: transform; }
+[data-motion="off"] .orbit { animation: none; }
+@keyframes led { 50% { opacity: .25; } }
+/* Header animations toggle: a small live light while motion is on */
+.motion-dot { animation: led 2.4s ease-in-out infinite; }
+
+/* ------------------------------------------------------------------
+   Site layout: stacked panels. Fixed two-tone palette in
+   Encipher colours (ink navy, lavender paper, periwinkle highlight),
+   so the design reads the same whatever the site theme is.
+------------------------------------------------------------------- */
+.v3 {
+  color-scheme: dark;
+  --v3-ink: #07080e;
+  --v3-dark: #11131e;
+  --v3-card: #1a1d2c;
+  --v3-card-2: #232739;
+  --v3-paper: #eef0f8;
+  --v3-paper-2: #e2e5f1;
+  --v3-on-paper: #0e1030;
+  --v3-muted-paper: #585b74;
+  --v3-brand: #8080f7;
+  --v3-brand-hi: #a5a5ff;
+  --v3-brand-on: #0a0a3c;
+  /* site tokens pinned to the dark values inside v3 */
+  --bg: #07080e; --text: #f2f3f8; --muted: #a4a7ba; --faint: #8a8da3; --accent: #a5a5ff; --brand: #8080f7; --brand-on: #0a0a3c;
+  --line: rgba(255, 255, 255, 0.08); --line-strong: rgba(255, 255, 255, 0.14); --tint: #2a2c46; --seg-track: #1f213a; --seg-active: #3c3d5a;
+  --surface: #1b1d25; --surface-raised: #1a1d2c; --surface-sunken: #1d1f24; --pill-border: rgba(255,255,255,.06);
+  background: var(--v3-ink);
+  color: var(--text);
+}
+html:has(.v3), html:has(.v3) body { background: #07080e; }
+@layer components {
+  .v3-display { font-weight: 800; text-transform: uppercase; letter-spacing: 0.01em; line-height: 0.92; }
+  .v3-panel { border-radius: 44px 44px 0 0; }
+  @media (max-width: 767px) { .v3-panel { border-radius: 26px 26px 0 0; } }
+  .v3-pill { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 26px; border-radius: 999px; font-size: 14px; font-weight: 600; transition: filter .2s, transform .2s, background-color .2s; white-space: nowrap; }
+  .v3-pill:active { transform: scale(.98); }
+  .v3-pill-brand { background: var(--v3-brand); color: var(--v3-brand-on); }
+  .v3-pill-brand:hover { filter: brightness(1.1); }
+  .v3-pill-dark { background: var(--v3-on-paper); color: #fff; }
+  .v3-pill-dark:hover { filter: brightness(1.3); }
+  .v3-marquee { animation: v3-marquee 30s linear infinite; }
+  @keyframes v3-marquee { to { transform: translate3d(-50%, 0, 0); } }
+  .v3-acc details::details-content { height: 0; overflow: clip; transition: height .5s var(--ease-out-expo), content-visibility .5s allow-discrete; }
+  .v3-acc details[open]::details-content { height: auto; }
+  .v3-acc summary { list-style: none; cursor: pointer; }
+  .v3-acc summary::-webkit-details-marker { display: none; }
+  .v3-acc details[open] .v3-plus { transform: rotate(45deg); }
+  .v3-dialog::backdrop { background: rgba(4, 5, 10, 0.85); backdrop-filter: blur(6px); }
+}
+/* v3 is always dark: always show the white logo, whatever the site theme */
+.v3 .logo-on-light { display: none !important; }
+.v3 .logo-on-dark { display: inline !important; }
+/* v3 hero motion */
+@keyframes v3-bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-7px) rotate(2deg); } }
+@keyframes v3-shackle { 0%, 70%, 100% { transform: translateY(0); } 78% { transform: translateY(-12px); } 86% { transform: translateY(1px); } 92% { transform: translateY(-2px); } }
+@keyframes v3-spin { to { transform: rotate(360deg); } }
+.v3-bob { animation: v3-bob 4.2s ease-in-out infinite; }
+.v3-shackle { animation: v3-shackle 3.6s ease-in-out infinite; transform-box: fill-box; }
+.v3-rays { animation: v3-spin 90s linear infinite; transform-origin: 50% 50%; }
+[data-motion="off"] .v3-bob, [data-motion="off"] .v3-shackle, [data-motion="off"] .v3-rays { animation: none; }
