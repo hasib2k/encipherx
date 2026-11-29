@@ -40,8 +40,7 @@ Add `NEXT_PUBLIC_DEMO_ENDPOINT` under Project → Settings → Environment Varia
 
 ## Motion
 
-Animations are **on by default for every visitor**, whatever the operating system's reduced-motion setting.
-The pause button in the navigation turns them off; that choice is remembered in the visitor's browser (`localStorage` key `enc-motion`).
+Animations are **always on, for every visitor on every device**, whatever the operating system's reduced-motion setting. There is no off switch.
 Logic: `src/lib/theme-init.ts` (set before first paint) and `src/components/Providers.tsx` (Lenis smooth scroll, Motion config).
 
 ## Security headers

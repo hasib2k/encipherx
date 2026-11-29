@@ -6,7 +6,6 @@ import MARK from "@/lib/mark-paths.json";
 import { useReduced } from "@/lib/scroll";
 import { CipherField } from "../effects";
 import { LivePhone, type LivePhoneHandle, type PhoneFlow, type PhoneScreen } from "../LivePhone";
-import { MotionSwitch } from "../MotionSwitch";
 import { Icon, Logo, type IconName } from "../ui";
 import { E } from "./parts";
 
@@ -24,7 +23,6 @@ export function V3Nav({ base = "" }: { base?: string }) {
           {v.nav.map((l) => <a key={l.href} href={base + l.href} className="text-[14px] text-[var(--muted)] transition-colors hover:text-[var(--text)]">{l.label}</a>)}
         </nav>
         <div className="ml-auto flex items-center gap-2">
-          <MotionSwitch />
           <a href={base + "#demo"} className="v3-pill v3-pill-brand !min-h-12 max-sm:hidden">{copy.nav.cta}</a>
           <button type="button" aria-expanded={open} aria-controls="v3-menu" aria-label={open ? copy.nav.close : copy.nav.menu} onClick={() => setOpen((o) => !o)}
             className="grid size-12 place-items-center rounded-full bg-[var(--v3-card)] md:hidden"><Icon name={open ? "close" : "menu"} size={20} /></button>

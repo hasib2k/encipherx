@@ -35,11 +35,6 @@
       "system": "System",
       "light": "Light",
       "dark": "Dark"
-    },
-    "motion": {
-      "label": "Reduce motion",
-      "turnOff": "Turn animations off",
-      "turnOn": "Turn animations on"
     }
   },
   "hero": {

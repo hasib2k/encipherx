@@ -146,28 +146,9 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: hidden; }
 
-/* Motion levels, set on <html> by the head script (src/lib/theme-init.ts):
-   "full" and "calm" animate; "off" is the visitor's own choice from the header toggle.
-   Without JS there is no data-motion, so the OS reduced-motion setting applies directly. */
-[data-motion="off"] *, [data-motion="off"] *::before, [data-motion="off"] *::after {
-  animation-duration: 0.01ms !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 0.01ms !important;
-  scroll-behavior: auto !important;
-}
-@media (prefers-reduced-motion: reduce) {
-  :root:not([data-motion]) *, :root:not([data-motion]) *::before, :root:not([data-motion]) *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
 /* Loader: visible from first paint when JS runs, unless it already played this session */
 .boot { display: none; }
 [data-js]:not([data-booted]) .boot { display: flex; }
-[data-motion="off"] .boot { display: none !important; }
 .boot .sh, .boot .xa, .boot .xb { stroke-dasharray: 1; stroke-dashoffset: 1; }
 .boot .sh { animation: draw 0.9s 0.1s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 .boot .xa { animation: draw 0.35s 0.75s ease-out forwards; }
@@ -181,10 +162,6 @@ html.lenis, html.lenis body { height: auto; }
 /* Seven-locks orbit: each ring spins on the GPU, independent of scroll */
 @keyframes orbit { to { transform: rotate(360deg); } }
 .orbit { transform-box: fill-box; transform-origin: center; animation: orbit var(--dur, 60s) linear infinite; animation-direction: var(--dir, normal); will-change: transform; }
-[data-motion="off"] .orbit { animation: none; }
-@keyframes led { 50% { opacity: .25; } }
-/* Header animations toggle: a small live light while motion is on */
-.motion-dot { animation: led 2.4s ease-in-out infinite; }
 
 /* ------------------------------------------------------------------
    Site layout: stacked panels. Fixed two-tone palette in
@@ -241,4 +218,3 @@ html:has(.v3), html:has(.v3) body { background: #07080e; }
 .v3-bob { animation: v3-bob 4.2s ease-in-out infinite; }
 .v3-shackle { animation: v3-shackle 3.6s ease-in-out infinite; transform-box: fill-box; }
 .v3-rays { animation: v3-spin 90s linear infinite; transform-origin: 50% 50%; }
-[data-motion="off"] .v3-bob, [data-motion="off"] .v3-shackle, [data-motion="off"] .v3-rays { animation: none; }

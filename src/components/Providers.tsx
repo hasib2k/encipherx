@@ -4,19 +4,18 @@ import { MotionConfig } from "motion/react";
 import Lenis from "lenis";
 
 export type ThemePref = "system" | "light" | "dark";
-/* full: everything, the default for every visitor (src/lib/theme-init.ts). off: the visitor switched
-   animations off with the header toggle. calm (no smooth-scroll inertia) is kept as a level but not set by default. */
+/* Always "full" on the live site (src/lib/theme-init.ts): every animation and smooth scrolling, on every device. */
 export type MotionLevel = "full" | "calm" | "off";
 type ThemeCtx = {
   pref: ThemePref; theme: "light" | "dark"; setPref: (p: ThemePref) => void;
   booted: boolean; setBooted: (b: boolean) => void;
-  motion: MotionLevel; setMotionOn: (on: boolean) => void;
+  motion: MotionLevel;
 };
 const Ctx = createContext<ThemeCtx>({
-  pref: "dark", theme: "dark", setPref: () => {}, booted: false, setBooted: () => {}, motion: "full", setMotionOn: () => {},
+  pref: "dark", theme: "dark", setPref: () => {}, booted: false, setBooted: () => {}, motion: "full",
 });
 export const useTheme = () => useContext(Ctx);
-export const useMotion = () => { const { motion, setMotionOn } = useContext(Ctx); return { motion, setMotionOn }; };
+export const useMotion = () => { const { motion } = useContext(Ctx); return { motion }; };
 
 function resolve(p: ThemePref): "light" | "dark" {
   if (p !== "system") return p;
@@ -38,7 +37,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     setTheme((d.dataset.theme as "light" | "dark") || "dark");
     const m = (d.dataset.motion as MotionLevel) || "full";
     setMotionState(m);
-    // No loader this time (already played, or animations off): the page is ready now.
+    // No loader this time (already played this session): the page is ready now.
     if (d.dataset.booted || m === "off") { d.dataset.booted = "1"; setBooted(true); }
   }, []);
 
@@ -50,13 +49,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
     try { localStorage.setItem("enc-theme", p); } catch {}
     setPrefState(p);
     setTheme(t);
-  }, []);
-
-  const setMotionOn = useCallback((on: boolean) => {
-    const m: MotionLevel = on ? "full" : "off";
-    document.documentElement.dataset.motion = m;
-    try { localStorage.setItem("enc-motion", on ? "on" : "off"); } catch {}
-    setMotionState(m);
   }, []);
 
   // Follow the OS while "System" is chosen.
@@ -89,7 +81,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   }, [motionState]);
 
   return (
-    <Ctx.Provider value={{ pref, theme, setPref, booted, setBooted, motion, setMotionOn }}>
+    <Ctx.Provider value={{ pref, theme, setPref, booted, setBooted, motion }}>
       {/* Motion follows the site's own setting, not the raw OS flag (see MotionLevel). */}
       <MotionConfig reducedMotion={motion === "off" ? "always" : "never"}>{children}</MotionConfig>
     </Ctx.Provider>
