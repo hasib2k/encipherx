@@ -1,6 +1,6 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { motion } from "motion/react";
+import { createContext, forwardRef, useCallback, useContext, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import copy from "@/content/en.json";
 import MARK from "@/lib/mark-paths.json";
 import { useReduced } from "@/lib/scroll";
@@ -100,28 +100,41 @@ export function MarqueeBand({ words, id }: { words: string[]; id?: string }) {
 
 /* ---------------------------------------------------------------
    Film dialog, shared: any button can open it at a chapter time.
+   Tapping outside the video closes it. Page scrolling pauses while it is open,
+   and any other video on the page (the inline film) pauses when it opens.
+   The open/close fade and lift live in globals.css (.v3-dialog).
 ---------------------------------------------------------------- */
 const FilmCtx = createContext<(t?: number) => void>(() => {});
 export const useFilm = () => useContext(FilmCtx);
+type LenisLike = { stop: () => void; start: () => void };
+const lenis = () => (window as unknown as { lenis?: LenisLike }).lenis;
 
+/* Native controls are switched on only once the video knows its length: WebKit's controls throw
+   (RangeError from a Temporal.Duration) when they render a video whose duration is still NaN. */
 export function FilmProvider({ children }: { children: ReactNode }) {
   const dlg = useRef<HTMLDialogElement>(null);
   const vid = useRef<HTMLVideoElement>(null);
+  const [known, setKnown] = useState(false);
   const open = useCallback((t = 0) => {
+    document.querySelectorAll("video").forEach((x) => { if (x !== vid.current) x.pause(); });
     dlg.current?.showModal();
+    lenis()?.stop();
     const v = vid.current;
     if (!v) return;
     const go = () => { v.currentTime = t; v.play().catch(() => {}); };
     if (v.readyState >= 1) go(); else { v.addEventListener("loadedmetadata", go, { once: true }); v.load(); }
   }, []);
+  const close = useCallback(() => { vid.current?.pause(); dlg.current?.close(); }, []);
   return (
     <FilmCtx.Provider value={open}>
       {children}
-      <dialog ref={dlg} onClose={() => vid.current?.pause()} aria-label={copy.film.title}
+      <dialog ref={dlg} aria-label={copy.film.title}
+        onClose={() => { vid.current?.pause(); lenis()?.start(); }}
+        onClick={(e) => { if (e.target === e.currentTarget) close(); }}
         className="v3-dialog m-auto w-[min(1100px,92vw)] overflow-visible bg-transparent p-0 text-[var(--text)]">
-        <button type="button" onClick={() => { vid.current?.pause(); dlg.current?.close(); }} aria-label={copy.v3.film.close}
-          className="absolute -top-12 right-0 grid size-10 place-items-center rounded-full bg-[var(--v3-card)]"><Icon name="close" size={18} /></button>
-        <video ref={vid} controls playsInline preload="none" poster="/video/poster.jpg" className="aspect-video w-full rounded-[18px] bg-black" controlsList="nodownload">
+        <button type="button" onClick={close} aria-label={copy.v3.film.close}
+          className="absolute -top-14 right-0 grid size-11 place-items-center rounded-full bg-[var(--v3-card)] transition-[background-color,transform] duration-300 hover:scale-105 hover:bg-[var(--v3-card-2)]"><Icon name="close" size={18} /></button>
+        <video ref={vid} controls={known} onLoadedMetadata={() => setKnown(true)} playsInline preload="none" poster="/video/poster.jpg" className="aspect-video w-full rounded-[18px] bg-black shadow-[0_40px_120px_-20px_rgba(0,0,0,.7)]" controlsList="nodownload">
           <source src="/video/encipher-x-film-720p.mp4" type="video/mp4" />
           {copy.film.fallback}
         </video>
@@ -129,6 +142,56 @@ export function FilmProvider({ children }: { children: ReactNode }) {
     </FilmCtx.Provider>
   );
 }
+
+/* The film, playing right in the page. The poster and play button fade away on play and come
+   back when it ends; it pauses itself once scrolled mostly out of view. play() is exposed so
+   another button in the same section can start it. */
+export type InlineFilmHandle = { play: () => void };
+export const InlineFilm = forwardRef<InlineFilmHandle, { className?: string }>(function InlineFilm({ className = "" }, ref) {
+  const vid = useRef<HTMLVideoElement>(null);
+  const [on, setOn] = useState(false);
+  const [known, setKnown] = useState(false);
+  const play = useCallback(() => {
+    const v = vid.current;
+    if (!v) return;
+    setOn(true);
+    v.play().catch(() => setOn(false));
+  }, []);
+  useImperativeHandle(ref, () => ({ play }), [play]);
+  useEffect(() => {
+    const v = vid.current;
+    if (!on || !v) return;
+    const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) v.pause(); }, { threshold: 0.25 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, [on]);
+  return (
+    <div className={`relative aspect-video overflow-hidden rounded-[28px] bg-black ${className}`}>
+      <video ref={vid} playsInline preload="none" poster="/video/poster.jpg" controls={on && known} controlsList="nodownload" onLoadedMetadata={() => setKnown(true)}
+        onEnded={() => { setOn(false); if (vid.current) vid.current.currentTime = 0; }}
+        className="absolute inset-0 size-full object-contain" aria-label={copy.film.title}>
+        <source src="/video/encipher-x-film-720p.mp4" type="video/mp4" />
+        {copy.film.fallback}
+      </video>
+      <AnimatePresence>
+        {!on && (
+          <motion.button key="cover" type="button" onClick={play} aria-label={copy.film.playLabel}
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 1.03 }} transition={{ duration: 0.6, ease: E }}
+            className="group absolute inset-0 cursor-pointer">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/video/poster.jpg" alt="" className="size-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.03]" />
+            <span className="absolute inset-0 grid place-items-center">
+              <span className="relative grid size-16 place-items-center rounded-full bg-[var(--v3-brand)] text-[var(--v3-brand-on)] shadow-[0_10px_40px_rgba(0,0,0,.4)] transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110">
+                <span aria-hidden="true" className="v3-ping absolute inset-0 rounded-full border border-[var(--v3-brand)]" />
+                <Icon name="play" size={24} />
+              </span>
+            </span>
+          </motion.button>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+});
 
 /* Email field that hands the address to the demo form and scrolls there. */
 export function EmailToDemo({ placeholder, cta, dark = true }: { placeholder: string; cta: string; dark?: boolean }) {

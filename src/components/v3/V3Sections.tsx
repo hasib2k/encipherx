@@ -6,7 +6,8 @@ import { useReduced } from "@/lib/scroll";
 import { Icon, type IconName } from "../ui";
 import { DemoForm } from "./DemoForm";
 import { EncipherLockup } from "./Lockup";
-import { E, EmailToDemo, Label, MarqueeBand, Panel, Rise, Tile, pad, useFilm } from "./parts";
+import MARK from "@/lib/mark-paths.json";
+import { E, EmailToDemo, InlineFilm, type InlineFilmHandle, Label, MarqueeBand, Panel, Rise, Tile, pad, useFilm } from "./parts";
 
 const v = copy.v3;
 const LOCKS = copy.locks.groups.flatMap((g) => g.items);
@@ -21,22 +22,50 @@ function Mark3D({ className = "" }: { className?: string }) {
   return <img src="/brand/encipher-mark-3d.webp" alt="" width={328} height={584} className={`h-auto drop-shadow-[0_30px_60px_rgba(128,128,247,.35)] ${className}`} />;
 }
 
-/* Seven concentric heptagons, turning slowly: the seven locks. */
+/* The seven locks as a security dial: seven thin rings around the Encipher mark, each carrying
+   one lock (a glowing node) and turning slowly at its own speed; a fixed tick ring frames it,
+   with seven longer ticks, and a soft pulse breathes out of the centre. */
+const RING_R = [40, 51, 62, 73, 84, 95, 106];
 function LockRings({ className = "" }: { className?: string }) {
   const reduce = useReduced();
-  const hep = (r: number) => Array.from({ length: 7 }, (_, i) => {
-    const a = ((-90 + (360 / 7) * i) * Math.PI) / 180;
-    return `${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`;
-  }).join(" ");
+  const ticks = Array.from({ length: 84 }, (_, i) => {
+    const major = i % 12 === 0;
+    const a = ((i * 360) / 84 - 90) * (Math.PI / 180);
+    const r1 = 114, r2 = major ? 121 : 117;
+    return { major, x1: Math.cos(a) * r1, y1: Math.sin(a) * r1, x2: Math.cos(a) * r2, y2: Math.sin(a) * r2 };
+  });
   return (
-    <svg viewBox="-110 -110 220 220" className={className} aria-hidden="true">
-      {Array.from({ length: 7 }, (_, i) => (
-        <polygon key={i} points={hep(100 - i * 12)} fill="none" stroke="var(--v3-brand)" strokeOpacity={0.25 + i * 0.1} strokeWidth={i === 6 ? 2 : 1}
-          strokeDasharray={i % 2 ? "3 5" : undefined} className={reduce ? "" : "orbit"}
-          style={{ ["--dur" as string]: `${40 + i * 12}s`, ["--dir" as string]: i % 2 ? "reverse" : "normal" }} />
+    <svg viewBox="-125 -125 250 250" className={className} aria-hidden="true">
+      <defs>
+        <radialGradient id="lr-core" r="0.5">
+          <stop offset="0" stopColor="var(--v3-brand)" stopOpacity=".45" />
+          <stop offset="1" stopColor="var(--v3-brand)" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <circle r="70" fill="url(#lr-core)" />
+      {ticks.map((t, i) => (
+        <line key={i} x1={t.x1.toFixed(1)} y1={t.y1.toFixed(1)} x2={t.x2.toFixed(1)} y2={t.y2.toFixed(1)}
+          stroke="var(--v3-brand)" strokeOpacity={t.major ? 0.8 : 0.25} strokeWidth={t.major ? 1.4 : 0.8} strokeLinecap="round" />
       ))}
-      <circle r="16" fill="var(--v3-brand)" />
-      <path d="M-5 -1v-4a5 5 0 0 1 10 0v4M-7 -1h14v10h-14z" fill="none" stroke="var(--v3-brand-on)" strokeWidth="2" strokeLinejoin="round" />
+      {RING_R.map((r, i) => (
+        <g key={r} className={reduce ? "" : "orbit"}
+          style={{ transformBox: "view-box", transformOrigin: "0 0", ["--dur" as string]: `${36 + i * 9}s`, ["--dir" as string]: i % 2 ? "reverse" : "normal", rotate: `${i * 51}deg` }}>
+          <circle r={r} fill="none" stroke="var(--v3-brand)" strokeOpacity={0.5 - i * 0.05} strokeWidth="0.8" strokeDasharray={i % 3 === 1 ? "2 4" : undefined} />
+          <circle cy={-r} r="6" fill="var(--v3-brand)" fillOpacity=".18" />
+          <circle cy={-r} r="2.6" fill="var(--v3-brand-hi)" />
+        </g>
+      ))}
+      {!reduce && (
+        <circle r="26" fill="none" stroke="var(--v3-brand)" strokeWidth="1">
+          <animate attributeName="r" values="26;38" dur="2.8s" repeatCount="indefinite" />
+          <animate attributeName="stroke-opacity" values=".7;0" dur="2.8s" repeatCount="indefinite" />
+        </circle>
+      )}
+      <circle r="26" fill="var(--v3-brand)" />
+      <circle r="26" fill="none" stroke="white" strokeOpacity=".35" strokeWidth=".8" />
+      <svg x="-8.5" y="-15" width="17" height="30" viewBox="-2 -2 64 114" fill="var(--v3-brand-on)">
+        {MARK.map((d) => <path key={d.slice(0, 12)} d={d} />)}
+      </svg>
     </svg>
   );
 }
@@ -49,7 +78,7 @@ function ArtCard({ kind, className = "" }: { kind: number; className?: string })
         <line x1="50" y1="0" x2="50" y2="100" stroke="var(--v3-brand)" strokeOpacity=".35" strokeWidth=".3" strokeDasharray="1.5 2" vectorEffect="non-scaling-stroke" />
       </svg>
       {kind === 0 && <Mark3D className="relative w-[34%]" />}
-      {kind === 1 && <LockRings className="relative w-[62%]" />}
+      {kind === 1 && <LockRings className="relative w-[78%] max-w-[440px]" />}
       {kind === 2 && <span className="relative text-[clamp(80px,9vw,140px)] font-light text-[var(--v3-brand)]">@</span>}
       {kind === 3 && <span className="relative grid size-[38%] place-items-center rounded-full border border-[var(--v3-brand)]/40 text-[var(--v3-brand)]"><Icon name="wifiOff" size={64} strokeWidth={1.5} /></span>}
       {kind === 4 && (
@@ -114,6 +143,26 @@ export function V3About() {
 }
 
 /* ---------- 3. features: stacked accordion cards ---------- */
+/* Opening a card closes the open one above it, so this sticky panel gets shorter and the next panel
+   would ride up over it (or the card would jump under the nav). While the cards animate, keep the
+   page still: hold the next panel's overlap where it was and stop the clicked card's header drifting up. */
+function holdPlace(sum: HTMLElement) {
+  const panel = sum.closest("section");
+  if (!panel) return;
+  const next = panel.nextElementSibling as HTMLElement | null;
+  const gap = () => (next ? panel.getBoundingClientRect().bottom - next.getBoundingClientRect().top : 0);
+  const base = gap(), y0 = sum.getBoundingClientRect().top, t0 = performance.now();
+  const lenis = (window as unknown as { lenis?: { scrollTo: (y: number, o: object) => void } }).lenis;
+  const by = (dy: number) => { if (lenis) lenis.scrollTo(window.scrollY + dy, { immediate: true, force: true }); else window.scrollBy(0, dy); };
+  const tick = () => {
+    const over = gap() - base;
+    if (over > 0.5) by(-over);
+    else { const drift = sum.getBoundingClientRect().top - y0; if (drift < -0.5) by(drift); }
+    if (performance.now() - t0 < 900) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
 export function V3Features() {
   const hrefs = ["#inside", "#places", "#inside", "#inside", "#demo"];
   return (
@@ -121,7 +170,7 @@ export function V3Features() {
       <div className="v3-acc flex flex-col gap-3">
         {v.features.map((f, i) => (
           <details key={f.title} name="v3-feature" open={i === 0} className="group rounded-[28px] bg-[#f8f9fd] text-[var(--v3-on-paper)] shadow-[0_1px_0_rgba(14,16,48,.06)]">
-            <summary className="flex items-center gap-4 p-4 md:gap-6 md:p-6">
+            <summary onClick={(e) => holdPlace(e.currentTarget)} className="flex items-center gap-4 p-4 md:gap-6 md:p-6">
               <Tile icon={f.icon as IconName} className="size-12 md:size-16" size={24} />
               <h3 className="v3-display flex-1 text-[clamp(22px,4vw,60px)]">{f.title}</h3>
               <span className="v3-display text-[clamp(28px,4vw,60px)] text-[var(--v3-on-paper)]/15">{pad(i + 1)}</span>
@@ -150,55 +199,76 @@ export function V3Features() {
 
 export function V3Marquee2() { return <MarqueeBand words={v.marquee2} />; }
 
-/* ---------- 4. inside: two information blocks ---------- */
+/* ---------- 4. inside: two information blocks ----------
+   Wide screens: the art card on one side (it stays in view while you read), the heading and
+   details on the other; the second block is mirrored. Phones: heading, a shorter art card, details. */
+function InsideHead({ n, title }: { n: number; title: string }) {
+  return (
+    <div className="flex flex-col gap-4">
+      <span className="flex items-center gap-3 text-[13px] font-semibold tracking-[0.08em] text-[var(--v3-brand)]">
+        {pad(n)}<span className="h-px w-10 bg-current opacity-50" />
+      </span>
+      <h2 className="v3-display text-[clamp(34px,4.4vw,68px)]">{title}</h2>
+    </div>
+  );
+}
+
+function InsideBlock({ n, title, art, flip = false, children }: { n: number; title: string; art: number; flip?: boolean; children: React.ReactNode }) {
+  const side = flip ? { text: "lg:col-start-1", art: "lg:col-start-8" } : { text: "lg:col-start-6", art: "lg:col-start-1" };
+  return (
+    <div className="grid gap-8 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:gap-y-8">
+      <Rise className={`lg:col-span-7 lg:row-start-1 ${side.text}`}><InsideHead n={n} title={title} /></Rise>
+      <div className={`lg:sticky lg:top-28 lg:col-span-5 lg:row-span-2 lg:row-start-1 lg:self-start ${side.art}`}>
+        <ArtCard kind={art} className="aspect-[4/3] lg:aspect-[4/5]" />
+      </div>
+      <div className={`flex flex-col gap-7 lg:col-span-7 lg:row-start-2 lg:self-start ${side.text}`}>{children}</div>
+    </div>
+  );
+}
+
 export function V3Inside() {
   const s = v.inside;
   const points = copy.app.chapters.flatMap((c) => c.points).filter((_, i) => [1, 2, 4, 5, 9, 12].includes(i));
+  const line = "border-[var(--v3-on-paper)]/10";
   return (
     <Panel tone="paper" id="inside" className="px-5 pt-20 pb-24 md:px-10 md:pt-24 md:pb-32" label={`${s.aTitle}, ${s.bTitle}`}>
-      {/* block A */}
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1.2fr)]">
-        <h2 className="v3-display text-[clamp(30px,3.6vw,56px)]">{s.aTitle}</h2>
-        <div className="lg:sticky lg:top-28 lg:self-start"><ArtCard kind={0} className="aspect-[4/5]" /></div>
-        <div className="flex flex-col gap-6">
-          {s.aBody.map((t) => <p key={t} className="text-[15px] leading-[1.75] text-[var(--v3-muted-paper)]">{t}</p>)}
-          <div className="grid grid-cols-2 border-y border-[var(--v3-on-paper)]/10">
-            {s.stats.map((st, i) => (
-              <div key={st.n} className={`flex flex-col gap-2 py-6 ${i ? "border-l border-[var(--v3-on-paper)]/10 pl-6" : "pr-6"}`}>
-                <span className="text-[clamp(36px,3.4vw,52px)] leading-none font-semibold tracking-[-0.03em]">{st.n}</span>
-                <span className="text-[13px] text-[var(--v3-muted-paper)]">{st.l}</span>
-              </div>
-            ))}
-          </div>
-          <div className="flex flex-col gap-5 rounded-[24px] bg-[var(--v3-paper-2)] p-6">
-            <p className="text-[14px] font-medium">{s.aNote}</p>
-            <a href="#compare" className="v3-pill v3-pill-dark justify-between">{s.aCta}<span className="grid size-7 place-items-center rounded-full bg-[var(--v3-brand)] text-[var(--v3-brand-on)]"><Icon name="arrow" size={14} /></span></a>
-          </div>
+      <InsideBlock n={1} title={s.aTitle} art={0}>
+        <p className="text-[clamp(18px,1.5vw,22px)] leading-[1.5] font-medium">{s.aBody[0]}</p>
+        {s.aBody.slice(1).map((t) => <p key={t} className="text-[15px] leading-[1.75] text-[var(--v3-muted-paper)]">{t}</p>)}
+        <div className={`grid grid-cols-2 border-y ${line}`}>
+          {s.stats.map((st, i) => (
+            <div key={st.n} className={`flex flex-col gap-2 py-6 ${i ? `border-l ${line} pl-6` : "pr-6"}`}>
+              <span className="text-[clamp(36px,3.4vw,52px)] leading-none font-semibold tracking-[-0.03em]">{st.n}</span>
+              <span className="text-[13px] text-[var(--v3-muted-paper)]">{st.l}</span>
+            </div>
+          ))}
         </div>
-      </div>
-      {/* block B */}
-      <div className="mt-20 grid gap-10 border-t border-[var(--v3-on-paper)]/10 pt-16 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1.2fr)]">
-        <h2 className="v3-display text-[clamp(30px,3.6vw,56px)]">{s.bTitle}</h2>
-        <div className="lg:sticky lg:top-28 lg:self-start"><ArtCard kind={1} className="aspect-[4/5]" /></div>
-        <div className="flex flex-col gap-6">
-          <p className="text-[15px] leading-[1.75] text-[var(--v3-muted-paper)]">{s.bLead}</p>
-          <ul className="flex flex-col">
-            {points.map((pt, k) => (
-              <li key={pt} className="flex items-center gap-4 border-b border-[var(--v3-on-paper)]/10 py-4 text-[14px]">
-                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--v3-brand)]/15 text-[var(--v3-brand)]"><Icon name={APP_ICONS[k]} size={17} /></span>{pt}
-              </li>
-            ))}
-          </ul>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {s.price.map((pr, i) => (
-              <div key={pr.n} className={`flex flex-col gap-2 rounded-[24px] p-6 ${i ? "bg-[var(--v3-paper-2)]" : "bg-[var(--v3-brand)] text-[var(--v3-brand-on)]"}`}>
-                <span className="text-[clamp(26px,2.2vw,34px)] leading-none font-semibold tracking-[-0.03em]">{pr.n}</span>
-                <span className="text-[13px] opacity-80">{pr.l}</span>
-              </div>
-            ))}
-          </div>
+        <div className="flex flex-col gap-5 rounded-[24px] bg-[var(--v3-paper-2)] p-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="max-w-[34em] text-[14px] font-medium">{s.aNote}</p>
+          <a href="#compare" className="v3-pill v3-pill-dark shrink-0 justify-between gap-4">{s.aCta}<span className="grid size-7 place-items-center rounded-full bg-[var(--v3-brand)] text-[var(--v3-brand-on)]"><Icon name="arrow" size={14} /></span></a>
         </div>
-      </div>
+      </InsideBlock>
+
+      <div className={`my-20 border-t ${line} md:my-24`} />
+
+      <InsideBlock n={2} title={s.bTitle} art={1} flip>
+        <p className="text-[clamp(18px,1.5vw,22px)] leading-[1.5] font-medium">{s.bLead}</p>
+        <ul className={`grid border-t ${line} sm:grid-cols-2 sm:gap-x-8`}>
+          {points.map((pt, k) => (
+            <li key={pt} className={`flex items-center gap-4 border-b ${line} py-4 text-[14px]`}>
+              <span className="grid size-10 shrink-0 place-items-center rounded-[12px] border border-[var(--v3-on-paper)]/12 bg-white/55 text-[var(--v3-on-paper)]"><Icon name={APP_ICONS[k]} size={18} strokeWidth={1.6} /></span>{pt}
+            </li>
+          ))}
+        </ul>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {s.price.map((pr, i) => (
+            <div key={pr.n} className={`flex flex-col gap-2 rounded-[24px] p-6 ${i ? "bg-[var(--v3-paper-2)]" : "bg-[var(--v3-brand)] text-[var(--v3-brand-on)]"}`}>
+              <span className="text-[clamp(26px,2.2vw,34px)] leading-none font-semibold tracking-[-0.03em]">{pr.n}</span>
+              <span className="text-[13px] opacity-80">{pr.l}</span>
+            </div>
+          ))}
+        </div>
+      </InsideBlock>
     </Panel>
   );
 }
@@ -206,8 +276,20 @@ export function V3Inside() {
 /* ---------- 5. call-to-action band: marquee, film, demo ---------- */
 export function V3Bait() {
   const b = v.bait;
-  const film = useFilm();
+  const inline = useRef<InlineFilmHandle>(null);
+  const filmBox = useRef<HTMLDivElement>(null);
   const reduce = useReduced();
+  // "Watch" plays the film in place; if the player is off screen (phones: it sits above), glide to it first
+  const watch = () => {
+    const el = filmBox.current;
+    inline.current?.play();
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.top < 80 || r.bottom > window.innerHeight) {
+      const lenis = (window as unknown as { lenis?: { scrollTo: (t: HTMLElement, o: object) => void } }).lenis;
+      if (lenis) lenis.scrollTo(el, { offset: -110, duration: 1.1 }); else el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  };
   const run = Array.from({ length: 6 }, () => b.marquee);
   return (
     <Panel tone="brand" className="pt-10 pb-20 md:pb-24" label={b.marquee}>
@@ -218,17 +300,13 @@ export function V3Bait() {
       </div>
       <div className="mt-10 grid gap-4 px-4 md:px-6 lg:grid-cols-2">
         <Rise className="flex flex-col gap-4">
-          <button type="button" onClick={() => film(0)} aria-label={copy.film.playLabel} className="group relative aspect-[16/9] overflow-hidden rounded-[28px] bg-black">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/video/poster.jpg" alt="" className="size-full object-cover opacity-90 transition-transform duration-700 group-hover:scale-[1.03]" />
-            <span className="absolute inset-0 grid place-items-center"><span className="grid size-16 place-items-center rounded-full bg-[var(--v3-brand)] text-[var(--v3-brand-on)] shadow-[0_10px_40px_rgba(0,0,0,.4)]"><Icon name="play" size={24} /></span></span>
-          </button>
+          <div ref={filmBox}><InlineFilm ref={inline} /></div>
           <EmailToDemo placeholder={b.placeholder} cta={b.cta} dark={false} />
         </Rise>
         <Rise delay={0.08} className="flex flex-col gap-4">
           <div className="flex items-center justify-between gap-4 rounded-[24px] px-2 py-3">
             <span className="text-[clamp(20px,1.8vw,26px)] font-bold uppercase">{b.film}</span>
-            <button type="button" onClick={() => film(0)} className="flex items-center gap-3 text-[14px] font-semibold">{b.filmCta} {copy.film.duration}<span className="grid size-10 place-items-center rounded-full bg-[var(--v3-brand-on)] text-[var(--v3-brand)]"><Icon name="play" size={14} /></span></button>
+            <button type="button" onClick={watch} className="group flex items-center gap-3 text-[14px] font-semibold">{b.filmCta} {copy.film.duration}<span className="grid size-10 place-items-center rounded-full bg-[var(--v3-brand-on)] text-[var(--v3-brand)] transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110"><Icon name="play" size={14} /></span></button>
           </div>
           <div className="flex flex-1 flex-col justify-between gap-6 rounded-[28px] bg-[var(--v3-brand-on)] p-6 text-[var(--text)] md:p-8">
             <div className="flex items-start justify-between gap-4">

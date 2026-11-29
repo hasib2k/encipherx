@@ -206,7 +206,22 @@ html:has(.v3), html:has(.v3) body { background: #07080e; }
   .v3-acc summary { list-style: none; cursor: pointer; }
   .v3-acc summary::-webkit-details-marker { display: none; }
   .v3-acc details[open] .v3-plus { transform: rotate(45deg); }
-  .v3-dialog::backdrop { background: rgba(4, 5, 10, 0.85); backdrop-filter: blur(6px); }
+  /* Film dialog: fades and lifts in, sinks and fades out (browsers without @starting-style just snap). */
+  .v3-dialog {
+    opacity: 0; transform: translateY(18px) scale(.97);
+    transition: opacity .35s ease, transform .55s cubic-bezier(.22, 1, .36, 1), overlay .55s allow-discrete, display .55s allow-discrete;
+  }
+  .v3-dialog[open] { opacity: 1; transform: none; }
+  @starting-style { .v3-dialog[open] { opacity: 0; transform: translateY(18px) scale(.97); } }
+  .v3-dialog::backdrop {
+    background: rgba(4, 5, 10, 0); backdrop-filter: blur(0);
+    transition: background-color .4s ease, backdrop-filter .4s ease, overlay .55s allow-discrete, display .55s allow-discrete;
+  }
+  .v3-dialog[open]::backdrop { background: rgba(4, 5, 10, 0.85); backdrop-filter: blur(8px); }
+  @starting-style { .v3-dialog[open]::backdrop { background: rgba(4, 5, 10, 0); backdrop-filter: blur(0); } }
+  /* soft ring that breathes out of a play button */
+  .v3-ping { animation: v3-ping 2.4s cubic-bezier(.22, 1, .36, 1) infinite; }
+  @keyframes v3-ping { 0% { transform: scale(1); opacity: .7; } 80%, 100% { transform: scale(1.7); opacity: 0; } }
 }
 /* v3 is always dark: always show the white logo, whatever the site theme */
 .v3 .logo-on-light { display: none !important; }

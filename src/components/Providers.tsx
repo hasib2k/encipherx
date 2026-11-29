@@ -65,7 +65,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   useEffect(() => { if (booted) lenisRef.current?.start(); }, [booted]);
   useEffect(() => {
     if (motionState !== "full") return;
-    const lenis = new Lenis({ lerp: 0.12, anchors: { offset: -88 } });
+    const lenis = new Lenis({ lerp: 0.1, anchors: { offset: -88 } });
     (window as unknown as { lenis?: Lenis }).lenis = lenis;
     lenisRef.current = lenis;
     if (!document.documentElement.dataset.booted) lenis.stop();
