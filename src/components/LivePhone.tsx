@@ -26,7 +26,10 @@ export const LivePhone = forwardRef<LivePhoneHandle, {
   // Motion goes in the query (not the hash) so switching it reloads the frame.
   useEffect(() => {
     const d = document.documentElement.dataset;
-    const next = `/app/index.html?m=${d.motion === "off" ? "off" : "on"}#embed&theme=${d.theme || "dark"}`;
+    // Production uses the folder URL: Vercel serves exported .html files at clean URLs, so the literal
+    // /app/index.html is a 404 there. The dev server only serves public files by their exact name.
+    const base = process.env.NODE_ENV === "development" ? "/app/index.html" : "/app/";
+    const next = `${base}?m=${d.motion === "off" ? "off" : "on"}#embed&theme=${d.theme || "dark"}`;
     if (srcRef.current === next) return;
     srcRef.current = next;
     ready.current = false;
