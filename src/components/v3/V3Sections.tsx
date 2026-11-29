@@ -277,11 +277,17 @@ function useWide() {
 
 const COL_BG = "#f7f8fd";   // section
 const CARD_BG = "#eceef7";  // cards on it
+// column widths on wide screens: [share of the viewport width, minimum px]; STAGGER: how far apart they pile up
+const COL_W: [number, number][] = [[0.3, 440], [0.4, 560], [0.56, 860], [0.42, 640]];
+const STAGGER = 52;
 
-/* One tall column: big uppercase title, intro, content, optional footnote. */
-function Column({ title, intro, foot, width, children }: { title: string; intro?: string; foot?: React.ReactNode; width: string; children: React.ReactNode }) {
+/* One tall column: big uppercase title, intro, content, optional footnote.
+   Wide screens: placed absolutely and moved by V3Columns (each one slides over the one before). */
+function Column({ title, intro, foot, width, children, innerRef, z }:
+  { title: string; intro?: string; foot?: React.ReactNode; width: string; children: React.ReactNode; innerRef?: (el: HTMLDivElement | null) => void; z: number }) {
   return (
-    <div className={`flex shrink-0 flex-col gap-6 border-[var(--v3-on-paper)]/10 px-5 py-12 max-lg:border-t lg:h-full lg:border-l lg:px-10 lg:py-9 ${width}`}>
+    <div ref={innerRef} style={{ zIndex: z, background: COL_BG }}
+      className={`flex shrink-0 flex-col gap-6 border-[var(--v3-on-paper)]/10 px-5 py-12 max-lg:border-t lg:absolute lg:inset-y-0 lg:left-0 lg:gap-5 lg:border-l lg:px-10 lg:py-7 lg:shadow-[-30px_0_40px_-30px_rgba(14,16,48,.22)] lg:will-change-transform ${width}`}>
       <h3 className="text-[clamp(26px,2.3vw,34px)] leading-none font-bold uppercase">{title}</h3>
       {intro && <p className="max-w-[46em] text-[15px] leading-[1.6] text-[var(--v3-on-paper)]">{intro}</p>}
       <div className="flex min-h-0 flex-1 flex-col">{children}</div>
@@ -321,29 +327,52 @@ function StatCard({ n, l, dark, cta }: { n: string; l: string; dark?: boolean; c
 
 export function V3Columns() {
   const ref = useRef<HTMLElement>(null);
-  const track = useRef<HTMLDivElement>(null);
+  const cols = useRef<(HTMLDivElement | null)[]>([]);
   const wide = useWide();
   const reduce = useReduced();
   const pin = wide && !reduce;
-  const [x, setX] = useState(0);
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  useMotionValueEvent(p, "change", (t) => {
-    if (!pin || !track.current) return;
-    const over = track.current.scrollWidth - window.innerWidth;
-    setX(-Math.max(0, over) * Math.min(1, Math.max(0, (t - 0.05) / 0.9)));
-  });
+  // Columns start side by side and slide left as you scroll. Each one stops a little after the one
+  // before it (STAGGER apart) and the next slides over it, so they pile up like cards. Styles are
+  // written straight to the elements: no React re-render on scroll.
+  const layout = (t: number) => {
+    if (!pin) return;
+    const vw = window.innerWidth;
+    const widths = COL_W.map(([f, min]) => Math.max(min, f * vw));
+    const lefts = widths.map((_, i) => 40 + widths.slice(0, i).reduce((a, b) => a + b, 0));
+    const last = widths.length - 1;
+    const smax = Math.max(0, lefts[last] + widths[last] - vw);
+    const sh = smax * Math.min(1, Math.max(0, (t - 0.06) / 0.88));
+    cols.current.forEach((el, i) => {
+      if (!el) return;
+      el.style.width = `${widths[i] + 1}px`;
+      el.style.transform = `translate3d(${Math.max(i * STAGGER, lefts[i] - sh)}px,0,0)`;
+    });
+  };
+  useMotionValueEvent(p, "change", layout);
+  useEffect(() => {
+    if (!pin) {
+      cols.current.forEach((el) => { if (el) { el.style.transform = ""; el.style.width = ""; } });
+      return;
+    }
+    layout(p.get());
+    const on = () => layout(p.get());
+    window.addEventListener("resize", on);
+    return () => window.removeEventListener("resize", on);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pin]);
+  const set = (i: number) => (el: HTMLDivElement | null) => { cols.current[i] = el; };
   const c = v.cols;
   const lim = copy.limits;
   const rows = copy.compare.rows;
 
   return (
-    <section ref={ref} id="locks" aria-label={c.placesTitle} className={`v3-panel relative -mt-11 text-[var(--v3-on-paper)] max-md:-mt-6 ${pin ? "h-[360svh]" : ""}`} style={{ background: COL_BG }}>
-      <div className={pin ? "sticky top-0 flex h-svh items-stretch overflow-hidden pt-[88px] pb-6" : "pt-10"}>
-        <motion.div ref={track} animate={{ x: pin ? x : 0 }} transition={{ type: "tween", ease: "linear", duration: 0.1 }}
-          className={pin ? "flex h-full border-y border-[var(--v3-on-paper)]/10" : "flex flex-col"}>
+    <section ref={ref} id="locks" aria-label={c.placesTitle} className={`v3-panel relative -mt-11 text-[var(--v3-on-paper)] max-md:-mt-6 ${pin ? "h-[400svh]" : ""}`} style={{ background: COL_BG }}>
+      <div className={pin ? "sticky top-0 h-svh overflow-hidden pt-[88px] pb-6" : "pt-10"}>
+        <div className={pin ? "relative h-full overflow-hidden border-y border-[var(--v3-on-paper)]/10" : "flex flex-col"}>
 
           {/* 1. text column, like their "Purchase" */}
-          <Column title={c.limitsTitle} intro={c.limitsIntro} width="lg:w-[440px]">
+          <Column title={c.limitsTitle} intro={c.limitsIntro} width="lg:w-[440px]" innerRef={set(0)} z={1}>
             <div className="flex flex-col gap-6">
               {[{ t: lim.protects, ok: true }, { t: lim.doesnt, ok: false }].map(({ t, ok }) => (
                 <div key={t.title} className="flex flex-col gap-3">
@@ -362,7 +391,7 @@ export function V3Columns() {
           </Column>
 
           {/* 2. tile cards, like their "Token utility" */}
-          <Column title={c.placesTitle} intro={c.placesIntro} width="lg:w-[560px]">
+          <Column title={c.placesTitle} intro={c.placesIntro} width="lg:w-[560px]" innerRef={set(1)} z={2}>
             <div className="flex flex-col gap-3">
               {c.places.map((pl, i) => (
                 <TileCard key={pl.title} icon={pl.icon as IconName} dark={i % 2 === 1} title={pl.title}
@@ -372,7 +401,7 @@ export function V3Columns() {
           </Column>
 
           {/* 3. stat grid, like their "Visioners round" */}
-          <Column title={c.compareTitle} intro={c.compareIntro} width="lg:w-[860px]" foot={<>{c.compareFoot}</>}>
+          <Column title={c.compareTitle} intro={c.compareIntro} width="lg:w-[860px]" foot={<>{c.compareFoot}</>} innerRef={set(2)} z={3}>
             <div className="grid gap-3 sm:grid-cols-2">
               <StatCard dark n={rows[0][2]} l={`${rows[0][0]} ${c.others}: ${rows[0][1]}.`}
                 cta={<a href="#demo" className="v3-pill v3-pill-brand !min-h-11 shrink-0 !px-5">{c.demoCta2}</a>} />
@@ -382,7 +411,7 @@ export function V3Columns() {
           </Column>
 
           {/* 4. apply card, like their "Whitelist" */}
-          <Column title={c.demoTitle} intro={c.demoIntro} width="lg:w-[640px] lg:pr-16">
+          <Column title={c.demoTitle} intro={c.demoIntro} width="lg:w-[640px]" innerRef={set(3)} z={4}>
             <div className="flex flex-1 flex-col overflow-hidden rounded-[26px] bg-[var(--v3-ink)] p-7 text-white">
               <p className="text-[clamp(26px,2.2vw,32px)] leading-none font-bold uppercase">{c.cardTitle}</p>
               <div className="mt-5 grid grid-cols-3 gap-3" aria-hidden="true">
@@ -396,7 +425,7 @@ export function V3Columns() {
               </div>
             </div>
           </Column>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
