@@ -114,6 +114,10 @@ function Headline({ className = "", lift }: { className?: string; lift?: MotionV
    letter hides behind it: at a space when there is one, otherwise in the middle. --gap is the phone's
    width (its height × 414/868) plus breathing room; the type shrinks so the longer half always fits. */
 const WORD_GAP = "calc(min(68svh,620px) * 0.477 + 64px)";
+/* small screens: a slightly smaller phone, centred between the nav (top ~96px) and the pill bar +
+   skip button (bottom ~148px), so it neither sinks behind the pills nor leaves a gap above */
+const M_PHONE_H = "min(60svh,560px)";
+const M_WORD_GAP = `calc(${M_PHONE_H} * 0.477 + 14px)`;
 function splitWord(text: string): [string, string] {
   const sp = text.indexOf(" ");
   if (sp > 0) return [text.slice(0, sp), text.slice(sp + 1)];
@@ -134,8 +138,16 @@ function ChapterWord({ text, ref }: { text: string; ref?: React.Ref<HTMLDivEleme
   return (
     <motion.div ref={ref} key={text} className="relative"
       initial="in" animate="show" exit="out" variants={{ in: {}, show: { transition: { staggerChildren: 0.03 } }, out: {} }}>
-      {/* small screens: the phone covers the middle anyway, so one word as before */}
-      <p className="v3-display relative px-2 text-[clamp(56px,15vw,240px)] text-[var(--v3-brand)] md:hidden"><Letters text={text} /></p>
+      {/* small screens: the phone fills most of the width, so the halves run vertically (top to bottom)
+          in the gutters either side of it, as large as the gutter and the phone's height allow */}
+      <p className="v3-display relative grid items-center text-[var(--v3-brand)] md:hidden"
+        style={{
+          gridTemplateColumns: `1fr ${M_WORD_GAP} 1fr`,
+          fontSize: `clamp(26px, min(calc(50vw - ${M_WORD_GAP} / 2 - 6px), calc(${M_PHONE_H} * 0.92 / ${(longest * 0.74).toFixed(2)})), 84px)`,
+        }}>
+        <span className="col-start-1 justify-self-center [writing-mode:vertical-rl]"><Letters text={a} /></span>
+        <span className="col-start-3 justify-self-center [writing-mode:vertical-rl]"><Letters text={b} from={a.length} /></span>
+      </p>
       {/* md and up: two halves either side of the phone */}
       <p className="v3-display relative hidden items-center text-[var(--v3-brand)] md:grid"
         style={{
@@ -310,7 +322,7 @@ export function V3Hero() {
         {/* giant chapter word behind the phone */}
         {/* popLayout: the old word leaves while the new one arrives (mode="wait" queued exits on fast
             scrolling and could leave a stale word over the headline); hidden outright above chapter one */}
-        <div aria-hidden="true" className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center transition-opacity duration-300" style={{ opacity: ch < 0 ? 0 : 1 }}>
+        <div aria-hidden="true" className="absolute inset-x-0 top-[calc(50svh-26px)] -translate-y-1/2 text-center md:top-1/2 transition-opacity duration-300" style={{ opacity: ch < 0 ? 0 : 1 }}>
           <AnimatePresence mode="popLayout">
             {ch >= 0 && <ChapterWord key={ch} text={v.hero.words[ch]} />}
           </AnimatePresence>
@@ -330,10 +342,10 @@ export function V3Hero() {
 
         {/* the phone: rises tilted back, straightens up, sways a little through each chapter */}
         <motion.div ref={riseBox} className="absolute inset-x-0 bottom-0 z-20 flex justify-center [perspective:1400px]" style={{ y: phoneY }}>
-          <motion.div className="relative mb-[12svh]" style={{ rotateX: tilt, rotateY: sway, scale: grow, transformStyle: "preserve-3d" }}>
+          <motion.div className="relative mb-[calc(148px+(100svh-244px-min(60svh,560px))/2)] md:mb-[12svh]" style={{ rotateX: tilt, rotateY: sway, scale: grow, transformStyle: "preserve-3d" }}>
             <motion.div aria-hidden="true" className="absolute -bottom-10 left-1/2 h-24 w-[120%] -translate-x-1/2 rounded-full bg-[var(--v3-brand)] blur-[60px]" style={{ opacity: underGlow }} />
             <div ref={phoneBox} className="relative">
-              <LivePhone ref={phone} followSiteTheme={false} title={copy.hero.phoneLabel} hint={copy.hero.phoneHint} className="h-[min(68svh,620px)]" />
+              <LivePhone ref={phone} followSiteTheme={false} title={copy.hero.phoneLabel} hint={copy.hero.phoneHint} className="h-[min(60svh,560px)] md:h-[min(68svh,620px)]" />
               <div aria-hidden="true" className="pointer-events-none absolute inset-[2%] overflow-hidden rounded-[13%/6%]">
                 <div ref={sweep} className="absolute inset-y-0 w-1/2 -skew-x-12 bg-[linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent)] opacity-0" />
               </div>
