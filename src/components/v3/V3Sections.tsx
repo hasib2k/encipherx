@@ -115,7 +115,7 @@ export function V3About() {
 
 /* ---------- 3. features: stacked accordion cards ---------- */
 export function V3Features() {
-  const hrefs = ["#inside", "#locks", "#inside", "#inside", "#demo"];
+  const hrefs = ["#inside", "#places", "#inside", "#inside", "#demo"];
   return (
     <Panel tone="paper2" id="features" className="px-3 pt-14 pb-20 md:px-6 md:pt-16 md:pb-24" label="Features">
       <div className="v3-acc flex flex-col gap-3">
@@ -411,7 +411,7 @@ export function V3Columns() {
           </Column>
 
           {/* 2. tile cards, like their "Token utility" */}
-          <Column title={c.placesTitle} intro={c.placesIntro} width="lg:w-[560px]" innerRef={set(1)} z={2}>
+          <Column id="places" title={c.placesTitle} intro={c.placesIntro} width="lg:w-[560px]" innerRef={set(1)} z={2}>
             <div className="flex flex-col gap-3">
               {c.places.map((pl, i) => (
                 <TileCard key={pl.title} icon={pl.icon as IconName} dark={i % 2 === 1} title={pl.title}
@@ -535,6 +535,25 @@ export function V3Footer({ base = "" }: { base?: string }) {
           </div>
         </div>
       </div>
+      <address className="mt-6 grid gap-3 not-italic md:grid-cols-3">
+        {copy.footer.reach.map((r) => {
+          const body = (
+            <>
+              <span className="grid size-11 shrink-0 place-items-center rounded-[12px] border border-white/12 bg-white/[0.04] text-[var(--v3-brand-hi)]">
+                <Icon name={r.icon as IconName} size={20} strokeWidth={1.6} />
+              </span>
+              <span className="flex min-w-0 flex-col gap-1">
+                <span className="text-[12px] text-[var(--faint)]">{r.label}</span>
+                <span className="text-[14px] leading-[1.5] font-semibold break-words">{r.value}</span>
+              </span>
+            </>
+          );
+          const cls = "flex items-start gap-4 rounded-[22px] bg-[var(--v3-card)] p-5";
+          return r.href
+            ? <a key={r.label} href={r.href} className={`${cls} transition-colors hover:bg-[var(--v3-card-2)]`}>{body}</a>
+            : <div key={r.label} className={cls}>{body}</div>;
+        })}
+      </address>
       <div className="mt-8 flex flex-col justify-between gap-2 text-[12px] text-[var(--faint)] md:flex-row">
         <span>{copy.footer.copyright}</span><span>{copy.footer.partner}</span>
       </div>

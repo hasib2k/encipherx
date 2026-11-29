@@ -481,6 +481,25 @@
       }
     ],
     "contact": "security@[DOMAIN]",
+    "reach": [
+      {
+        "icon": "pin",
+        "label": "Our address",
+        "value": "160 Robinson Road, #14-04, Singapore Business Federation Centre, Singapore 068914"
+      },
+      {
+        "icon": "mail",
+        "label": "Email us anytime",
+        "value": "info@kainotomia.tech",
+        "href": "mailto:info@kainotomia.tech"
+      },
+      {
+        "icon": "call",
+        "label": "Call us for support",
+        "value": "+1 (347) 759-6077",
+        "href": "tel:+13477596077"
+      }
+    ],
     "partner": "Presented in Indonesia with Kainotomia Innovation Technologies.",
     "copyright": "© 2026 Encipher"
   },
@@ -577,7 +596,7 @@
         "title": "Seven security locks",
         "body": "On the phone, on the way and on your server, built on published encryption standards.",
         "cta": "See the locks",
-        "href": "#locks"
+        "href": "#places"
       }
     ],
     "marquee1": [

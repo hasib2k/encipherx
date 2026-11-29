@@ -89,11 +89,14 @@ export function DemoForm() {
 
   return (
     <form noValidate onSubmit={submit} className="relative flex flex-col">
-      <ol className="grid grid-cols-3 border-b border-line">
+      {/* Phones: every step shows its number, only the current one its label, so nothing wraps.
+          From sm: three equal tabs with full labels. */}
+      <ol className="flex border-b border-line sm:grid sm:grid-cols-3">
         {v.steps.map((s, i) => (
-          <li key={s} className={`relative px-4 py-4 text-[11px] sm:px-6 sm:text-[12px] ${i <= step ? "text-text" : "text-muted"}`}>
+          <li key={s} aria-current={i === step ? "step" : undefined}
+            className={`relative whitespace-nowrap px-5 py-4 text-[13px] sm:px-6 sm:text-[12px] ${i === step ? "flex-1" : ""} ${i <= step ? "text-text" : "text-muted"}`}>
             {i === step && <motion.span layoutId="demo-step" className="absolute inset-x-0 bottom-[-1px] h-px bg-accent" />}
-            <span className="text-accent">{pad(i + 1)}</span> {s}
+            <span className="text-accent">{pad(i + 1)}</span><span className={i === step ? "" : "max-sm:sr-only"}> {s}</span>
           </li>
         ))}
       </ol>
