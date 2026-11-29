@@ -294,7 +294,7 @@ function Column({ title, intro, foot, width, children }: { title: string; intro?
 function TileCard({ icon, title, body, dark }: { icon: IconName; title: string; body: string; dark: boolean }) {
   return (
     <div className="flex items-stretch gap-5 rounded-[22px] p-4" style={{ background: CARD_BG }}>
-      <span className={`grid size-[clamp(72px,5.4vw,88px)] shrink-0 place-items-center rounded-[14px] ${dark ? "bg-[var(--v3-on-paper)] text-[var(--v3-brand)]" : "bg-[var(--v3-brand)] text-[var(--v3-brand-on)]"}`}>
+      <span className={`grid size-[clamp(72px,5.4vw,88px)] shrink-0 place-items-center rounded-[14px] ${dark ? "bg-[var(--v3-on-paper)] text-[var(--v3-brand-hi)]" : "border border-[var(--v3-on-paper)]/12 bg-white/55 text-[var(--v3-on-paper)]"}`}>
         <Icon name={icon} size={34} strokeWidth={1.6} />
       </span>
       <span className="flex min-w-0 flex-col justify-center">

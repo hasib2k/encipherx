@@ -156,7 +156,7 @@ function Note({ n, side, i }: { n: { icon: string; t: string; s: string }; side:
       exit={{ opacity: 0, scale: 0.95, y: -10 }} transition={{ type: "spring", stiffness: 170, damping: 24, delay: 0.2 + i * 0.1 }}
       className="w-[260px]">
       <div className="v3-bob flex items-center gap-3 rounded-[20px] border border-white/10 bg-[var(--v3-dark)]/70 p-3.5 shadow-[0_20px_50px_rgba(0,0,0,.45)] backdrop-blur-md" style={{ animationDelay: `${i * 0.9}s` }}>
-        <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-[var(--v3-brand)] text-[var(--v3-brand-on)]"><Icon name={n.icon as IconName} size={18} strokeWidth={2} /></span>
+        <span className="grid size-10 shrink-0 place-items-center rounded-[11px] border border-white/12 bg-white/[0.04] text-[var(--v3-brand-hi)]"><Icon name={n.icon as IconName} size={18} strokeWidth={1.6} /></span>
         <span className="flex min-w-0 flex-col">
           <span className="truncate text-[14px] font-semibold">{n.t}</span>
           <span className="truncate text-[12px] text-[var(--muted)]">{n.s}</span>
@@ -212,6 +212,22 @@ export function V3Hero() {
     el.scrollTo({ left: btn.offsetLeft - (el.clientWidth - btn.offsetWidth) / 2, behavior: "smooth" });
   }, [ch]);
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  // the chapter pills leave before the next panel slides up over the hero's bottom edge:
+  // 1 while there is room, 0 by the time that panel's top (hero bottom minus its overlap) reaches the screen
+  const { scrollY } = useScroll();
+  const pillsIn = useMotionValue(1);
+  const pillsY = useTransform(pillsIn, [0, 1], [28, 0]);
+  const [pillsGone, setPillsGone] = useState(false);
+  useMotionValueEvent(scrollY, "change", () => {
+    const el = ref.current;
+    if (!el) return;
+    const next = el.nextElementSibling as HTMLElement | null;
+    const overlap = next ? Math.max(0, -parseFloat(getComputedStyle(next).marginTop) || 0) : 0;
+    const edge = el.getBoundingClientRect().bottom - overlap - window.innerHeight;
+    const k = Math.min(1, Math.max(0, (edge - 40) / 260));
+    pillsIn.set(k);
+    setPillsGone(k === 0);
+  });
   const span = 0.8 / CH.length;
   // React state only changes when the chapter changes; everything continuous runs on motion values below
   useMotionValueEvent(p, "change", (x) => setCh(x < 0.2 ? -1 : Math.min(CH.length - 1, Math.floor((x - 0.2) / span))));
@@ -326,7 +342,7 @@ export function V3Hero() {
         </motion.div>
 
         {/* chapter pill bar (active pill fills as the chapter plays) + skip */}
-        <div className="absolute inset-x-0 bottom-5 z-30 flex flex-wrap items-center justify-center gap-2 px-4">
+        <motion.div className="absolute inset-x-0 bottom-5 z-30 flex flex-wrap items-center justify-center gap-2 px-4" style={{ opacity: pillsIn, y: pillsY, pointerEvents: pillsGone ? "none" : undefined }} inert={pillsGone}>
           <div ref={pillBar} className="flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-white/10 bg-[var(--v3-dark)]/85 p-1.5 backdrop-blur-md [scrollbar-width:none]">
             {CH.map((c, i) => (
               <button key={c.id} type="button" onClick={() => jump(i)}
@@ -338,7 +354,7 @@ export function V3Hero() {
             ))}
           </div>
           <button type="button" onClick={() => jump(-1)} className="rounded-full border border-white/10 bg-[var(--v3-card)] px-5 py-3 text-[13px] font-semibold transition-colors hover:bg-[var(--v3-card-2)]">{v.hero.skip}</button>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

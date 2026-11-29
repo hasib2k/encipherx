@@ -59,8 +59,8 @@ export function Label({ children, tone = "dark", className = "" }: { children: R
 /* Rounded square tile holding an icon (or the Encipher mark). */
 export function Tile({ icon, className = "", size = 22, tone = "brand" }: { icon: IconName | "mark"; className?: string; size?: number; tone?: "brand" | "dark" }) {
   return (
-    <span className={`inline-grid shrink-0 place-items-center rounded-[18%] ${tone === "brand" ? "bg-[var(--v3-brand)] text-[var(--v3-brand-on)]" : "bg-[var(--v3-on-paper)] text-[var(--v3-brand)]"} ${className}`}>
-      {icon === "mark" ? <MarkGlyph className="h-[58%] w-auto" /> : <Icon name={icon} size={size} strokeWidth={2} />}
+    <span className={`inline-grid shrink-0 place-items-center rounded-[18%] ${tone === "brand" ? "border border-current/15 bg-current/[0.05]" : "bg-[var(--v3-on-paper)] text-[var(--v3-brand)]"} ${className}`}>
+      {icon === "mark" ? <MarkGlyph className="h-[58%] w-auto" /> : <Icon name={icon} size={size} strokeWidth={1.6} />}
     </span>
   );
 }
