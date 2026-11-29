@@ -123,6 +123,12 @@ const M_VARS = {
   ["--mph" as string]: "min(calc(100svh - 232px - var(--mband)), 600px)",
 } as React.CSSProperties;
 const M_BAND = "(100svh - 232px - var(--mph))";
+
+/* hero autoplay timing (ms): idle time before the countdown starts, how long each chapter's flow in the
+   phone runs from the moment the chapter opens, and extra time to read the result */
+const AUTO_IDLE = 1200;
+const AUTO_DWELL: Record<string, number> = { signin: 6500, chats: 5000, calls: 3500, device: 4500 };
+const AUTO_READ = 2200;
 function splitWord(text: string): [string, string] {
   const sp = text.indexOf(" ");
   if (sp > 0) return [text.slice(0, sp), text.slice(sp + 1)];
@@ -280,9 +286,56 @@ export function V3Hero() {
   const tilt = useTransform(rise, (r) => (1 - r) * 26);
   const grow = useTransform(rise, (r) => 0.86 + r * 0.14);
   const underGlow = useTransform(rise, (r) => 0.15 + r * 0.3);
-  const fill = useTransform(local, (l) => `${l * 100}%`);
+  // autoplay countdown for the active pill: -1 when off, otherwise 0..1
+  const autoK = useMotionValue(-1);
+  const fill = useTransform([local, autoK], ([l, a]: number[]) => `${(a >= 0 ? a : l) * 100}%`);
   const [headGone, setHeadGone] = useState(false);
   useMotionValueEvent(headOut, "change", (x) => setHeadGone(x > 0.6));
+
+  /* Autoplay: a visitor who stops scrolling inside a chapter watches it play out. Once they have been
+     idle for a moment, the active pill fills up as a countdown, timed so the chapter's flow in the phone
+     finishes and can be read; then the page glides on to the next chapter (after the last one, past the
+     intro). Any scroll, touch, click or key resets it; it waits while the phone itself is being used. */
+  const lastInput = useRef(0);
+  const chStart = useRef(0);
+  useEffect(() => {
+    lastInput.current = performance.now();
+    const on = () => { lastInput.current = performance.now(); };
+    const evs = ["wheel", "touchstart", "touchmove", "pointerdown", "keydown"] as const;
+    evs.forEach((e) => window.addEventListener(e, on, { passive: true }));
+    return () => evs.forEach((e) => window.removeEventListener(e, on));
+  }, []);
+  useEffect(() => {
+    chStart.current = performance.now();
+    autoK.set(-1);
+    if (ch < 0 || reduce) return;
+    let raf = 0, from = -1, l0 = 0, gone = false;
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      if (gone) return;
+      const el = ref.current, x = p.get();
+      const usingPhone = document.activeElement?.tagName === "IFRAME";
+      if (!el || document.hidden || usingPhone || x < 0.2 || x > 0.985 || now - lastInput.current < AUTO_IDLE) {
+        from = -1; autoK.set(-1); return;
+      }
+      // countdown length: what is left of this chapter's flow time, plus time to take it in
+      // start from where the visitor actually is in this chapter (the raw scroll, not the lagging spring)
+      if (from < 0) { from = now; l0 = Math.min(1, Math.max(0, (x - 0.2 - ch * span) / span)); }
+      const wait = Math.max(0, AUTO_DWELL[CH[ch].id] - (now - chStart.current)) + AUTO_READ;
+      const k = Math.min(1, (now - from) / wait);
+      autoK.set(l0 + (1 - l0) * k);
+      if (k < 1) return;
+      gone = true;
+      const total = el.offsetHeight - window.innerHeight;
+      const y = ch < CH.length - 1 ? el.offsetTop + total * (0.2 + span * (ch + 1) + span * 0.06) : el.offsetTop + el.offsetHeight - window.innerHeight * 0.4;
+      const lenis = (window as unknown as { lenis?: { scrollTo: (y: number, o: object) => void } }).lenis;
+      if (lenis) lenis.scrollTo(y, { duration: 1.6, easing: (t: number) => 1 - Math.pow(1 - t, 3), force: true });
+      else window.scrollTo({ top: y, behavior: "smooth" });
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ch, reduce]);
 
   if (reduce) {
     return (
