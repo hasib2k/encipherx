@@ -43,7 +43,7 @@ function LockRings({ className = "" }: { className?: string }) {
 
 function ArtCard({ kind, className = "" }: { kind: number; className?: string }) {
   return (
-    <div className={`relative grid place-items-center overflow-hidden rounded-[28px] bg-[var(--v3-dark)] ${className}`}>
+    <div className={`relative grid place-items-center overflow-hidden rounded-[28px] bg-[var(--v3-dark)] text-white ${className}`}>
       <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_45%,color-mix(in_oklab,var(--v3-brand)_30%,transparent),transparent_70%)]" />
       <svg aria-hidden="true" className="absolute inset-0 size-full" viewBox="0 0 100 100" preserveAspectRatio="none">
         <line x1="50" y1="0" x2="50" y2="100" stroke="var(--v3-brand)" strokeOpacity=".35" strokeWidth=".3" strokeDasharray="1.5 2" vectorEffect="non-scaling-stroke" />
@@ -56,7 +56,7 @@ function ArtCard({ kind, className = "" }: { kind: number; className?: string })
         <ul className="relative flex w-[72%] flex-col gap-2.5">
           {copy.admin.people.map((p, i) => (
             <li key={p.id} className="flex items-center gap-3 rounded-2xl bg-[var(--v3-card)] px-4 py-3 text-[13px]">
-              <span className="grid size-8 place-items-center rounded-full bg-[var(--v3-card-2)] text-[11px] font-semibold">{p.name.split(" ").map((w) => w[0]).join("")}</span>
+              <span className="grid size-8 place-items-center rounded-full bg-[var(--v3-card-2)] text-[11px] font-semibold text-white/75">{p.name.split(" ").map((w) => w[0]).join("")}</span>
               <span className="flex-1">{p.name}</span>
               <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${i === 2 ? "bg-[var(--danger)]/15 text-[var(--danger)]" : "bg-[var(--v3-brand)]/20 text-[var(--v3-brand-hi)]"}`}>{i === 2 ? copy.admin.status.removed : copy.admin.status.active}</span>
             </li>

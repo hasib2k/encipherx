@@ -140,8 +140,8 @@ export function EmailToDemo({ placeholder, cta, dark = true }: { placeholder: st
       document.getElementById("demo")?.scrollIntoView({ behavior: "smooth" });
     }}>
       <input type="email" value={v} onChange={(e) => setV(e.target.value)} placeholder={placeholder} aria-label={placeholder}
-        className={`h-12 min-w-0 flex-1 rounded-full px-5 text-[15px] outline-none transition-shadow focus:shadow-[0_0_0_2px_var(--v3-brand)] ${dark ? "bg-[var(--v3-card)] text-[var(--text)] placeholder:text-[var(--faint)]" : "bg-[color-mix(in_oklab,var(--v3-brand-on)_12%,transparent)] text-[var(--v3-brand-on)] placeholder:text-[var(--v3-brand-on)]/60"}`} />
-      <button type="submit" className={`v3-pill ${dark ? "v3-pill-brand" : "v3-pill-dark"}`}>{cta}</button>
+        className={`h-14 min-w-0 shrink-0 rounded-full px-6 text-[16px] outline-none sm:flex-1 md:h-16 transition-shadow focus:shadow-[0_0_0_2px_var(--v3-brand)] ${dark ? "bg-[var(--v3-card)] text-[var(--text)] placeholder:text-[var(--faint)]" : "bg-[color-mix(in_oklab,var(--v3-brand-on)_12%,transparent)] text-[var(--v3-brand-on)] placeholder:text-[var(--v3-brand-on)]/60"}`} />
+      <button type="submit" className={`v3-pill max-sm:h-14 ${dark ? "v3-pill-brand" : "v3-pill-dark"}`}>{cta}</button>
     </form>
   );
 }
